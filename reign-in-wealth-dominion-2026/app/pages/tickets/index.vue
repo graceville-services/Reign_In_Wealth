@@ -35,7 +35,7 @@ const selectTicket = (ticket: Ticket) => {
 useSeo({
   title: 'Tickets | DOMINION 2026',
   description:
-    'DOMINION 2026 tickets: Regular $250, VIP $397, and Gala $197. December 11–12 in Yonkers, New York.',
+    'DOMINION 2026 tickets: Regular $250, VIP $397, and Gala $197. December 11–12 in White Plains, New York.',
   path: '/tickets',
 })
 
@@ -132,7 +132,7 @@ onMounted(() => {
               <div
                 class="font-mono text-[9px] font-bold uppercase tracking-[.16em] text-cream/55"
               >
-                Yonkers, New York
+                White Plains, New York
               </div>
             </div>
 
@@ -417,7 +417,7 @@ onMounted(() => {
               {{
                 ticket.featured
                   ? 'THE COMPLETE DOMINION VIP EXPERIENCE'
-                  : 'DECEMBER 11–12 · YONKERS, NEW YORK'
+                  : 'DECEMBER 11–12 · White Plains, NEW YORK'
               }}
             </div>
 

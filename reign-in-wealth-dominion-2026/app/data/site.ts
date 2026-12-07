@@ -289,13 +289,13 @@ export const site = {
   },
 
   hotel: {
-    name: '66 Hale Ave White Plains, New York 10601, United States',
-    rate: '$169 USD / night',
-    bookingDeadline: 'November 11, 2026',
-    address: 'White Plains, New York',
-    phone: '844-683-8953',
+    name: 'Sonesta Hotel',
+    rate: '$241 USD / night',
+    bookingDeadline: 'December 11, 2026',
+    address: '66 Hale Ave White Plains, New York 10601, United States',
+    phone: '',
     groupName: 'Reign in Wealth Conference 2026',
-    bookingUrl: '',
+    bookingUrl: 'https://www.sonesta.com/hotels/ny4225-sonesta-white-plains-downtown/rooms?checkIn=2026-12-11&checkOut=2026-12-12&rooms=1&lat=0&lng=0&locationTitle=',
     image: '/placeholders/hotel.svg',
   },
 

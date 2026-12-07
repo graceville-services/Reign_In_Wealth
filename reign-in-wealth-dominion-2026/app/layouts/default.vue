@@ -77,7 +77,7 @@ const active = (href: string) => {
             {{ label }}
           </NuxtLink>
 
-          <!-- HOTEL BOOKING 
+          <!-- HOTEL BOOKING -->
           <a
             :href="site.hotel.bookingUrl"
             target="_blank"
@@ -87,7 +87,7 @@ const active = (href: string) => {
             Book a Hotel
             <Hotel :size="15" />
             <ArrowUpRight :size="14" />
-          </a -->
+          </a>
         </nav>
 
         <!-- ACTIONS -->
@@ -128,7 +128,7 @@ const active = (href: string) => {
             {{ label }}
           </NuxtLink>
 
-          <!-- MOBILE HOTEL BOOKING
+          <!-- MOBILE HOTEL BOOKING -->
           <a
             :href="site.hotel.bookingUrl"
             target="_blank"
@@ -142,7 +142,7 @@ const active = (href: string) => {
             </span>
 
             <ArrowUpRight :size="16" />
-          </a -->
+          </a>
 
           <NuxtLink
             to="/tickets"
@@ -198,7 +198,7 @@ const active = (href: string) => {
               {{ label }}
             </NuxtLink>
 
-            <!-- FOOTER HOTEL BOOKING 
+            <!-- FOOTER HOTEL BOOKING -->
             <a
               :href="site.hotel.bookingUrl"
               target="_blank"
@@ -207,7 +207,7 @@ const active = (href: string) => {
             >
               Book a Hotel
               <ArrowUpRight :size="14" />
-            </a -->
+            </a>
           </div>
         </div>
 
