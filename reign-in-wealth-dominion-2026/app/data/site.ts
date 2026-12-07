@@ -3,7 +3,7 @@ export const site = {
   theme: 'DOMINION',
   tagline: 'Occupy. Build. Multiply. Reign.',
   dates: 'December 11–12, 2026',
-  location: 'Yonkers, New York',
+  location: 'White Plains, New York',
   domain: 'reigninwealthconference.com',
   founded: '2021',
 
@@ -289,14 +289,13 @@ export const site = {
   },
 
   hotel: {
-    name: 'Courtyard by Marriott Yonkers Westchester County',
+    name: '66 Hale Ave White Plains, New York 10601, United States',
     rate: '$169 USD / night',
     bookingDeadline: 'November 11, 2026',
-    address: 'Yonkers, New York',
+    address: 'White Plains, New York',
     phone: '844-683-8953',
     groupName: 'Reign in Wealth Conference 2026',
-    bookingUrl:
-      'https://www.marriott.com/event-reservations/reservation-link.mi?id=1789063112711&key=GRP&app=resvlink&_p=c71529c39e057af2e21a90fcefbc',
+    bookingUrl: '',
     image: '/placeholders/hotel.svg',
   },
 
@@ -407,7 +406,7 @@ export const site = {
   faqs: [
     [
       'Where is the conference being held?',
-      'REIGN IN WEALTH CONFERENCE 2026 takes place in Yonkers, New York. Final venue details will be announced when confirmed.',
+      'REIGN IN WEALTH CONFERENCE 2026 takes place in White Plains, New York. Final venue details will be announced when confirmed.',
     ],
     [
       'What does Regular Admission include?',
@@ -444,14 +443,6 @@ export const site = {
     [
       'What should I wear?',
       'Dress-code guidance will be announced when finalized.',
-    ],
-    [
-      'Where should I stay?',
-      'A conference room block is available at Courtyard by Marriott Yonkers Westchester County.',
-    ],
-    [
-      'Is there a special hotel rate?',
-      'The current group rate is $169 USD per night. Book by November 11, 2026, subject to availability.',
     ],
     [
       'Is parking available?',

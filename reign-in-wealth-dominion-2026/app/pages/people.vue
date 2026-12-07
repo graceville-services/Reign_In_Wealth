@@ -161,7 +161,7 @@ onMounted(() => {
             </div>
 
             <div class="mt-2 text-sm font-bold">
-              Yonkers, New York
+              White Plains, New York
             </div>
           </div>
 

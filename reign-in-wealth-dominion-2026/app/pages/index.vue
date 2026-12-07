@@ -28,7 +28,7 @@ const config = useRuntimeConfig()
 useSeo({
   title: 'DOMINION 2026 | Reign in Wealth Conference',
   description:
-    'Two transformational days of real estate, entrepreneurship, wealth-building education, wellness, faith, and meaningful connections. December 11–12, 2026, in Yonkers, New York.',
+    'Two transformational days of real estate, entrepreneurship, wealth-building education, wellness, faith, and meaningful connections. December 11–12, 2026, in White Plains, New York.',
   path: '/',
 })
 
@@ -216,7 +216,7 @@ onMounted(() => {
 
             <span class="flex items-center gap-2">
               <MapPin :size="15" class="text-gold" />
-              Yonkers, New York
+              White Plains, New York
             </span>
           </div>
 
@@ -999,7 +999,7 @@ onMounted(() => {
       >
         <div class="reveal max-w-3xl">
           <div class="eyebrow !text-gold-light">
-            DECEMBER 11–12 · YONKERS, NEW YORK
+            DECEMBER 11–12 · White Plains, New York
           </div>
 
           <h2 class="display mt-4 text-5xl md:text-7xl">

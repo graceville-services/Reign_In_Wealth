@@ -53,7 +53,7 @@ onMounted(() => revealAll())
             class="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/15 pt-5 text-[10px] uppercase tracking-[.16em] text-cream/45"
           >
             <span>December 11–12</span>
-            <span>Yonkers, New York</span>
+            <span>White Plains, New York</span>
             <span>Faith + Strategy</span>
             <span>Ownership + Impact</span>
           </div>
