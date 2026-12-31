@@ -1,7 +1,7 @@
 /** Public offer availability; the redemption code stays on the server. */
 export function useTicketPromotion() {
   const { data } = useFetch<{ enabled: boolean }>('/api/checkout/promotion', {
-    key: 'dominion-ticket-promotion',
+    key: 'overtaking-ticket-promotion',
     default: () => ({ enabled: false }),
   })
 

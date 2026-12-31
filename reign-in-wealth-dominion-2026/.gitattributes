@@ -1,0 +1,2 @@
+# iCalendar content lines use CRLF on all platforms.
+*.ics -text whitespace=cr-at-eol

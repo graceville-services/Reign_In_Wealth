@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { site } from '../app/data/site.ts'
+import { tickets } from './catalogue-fixture.ts'
 import { CheckoutProblem, promotionStatus, quoteTicket } from '../server/utils/ticket-pricing.ts'
 import { createTicketCheckout, paidPromotionCode, redactStripeMessage, StripeProviderProblem } from '../server/utils/ticket-checkout.ts'
 
 const origin = 'https://reigninwealthconference.com'
 const attendee = { name: 'Conference Guest', email: 'guest@example.com' }
 const prices = { regular: 25_000, vip: 39_700, gala: 19_700 }
-const body = (ticketId = 'vip', quantity = 1) => ({ ticketId, quantity, attendee })
+const body = (ticketId = 'vip', quantity = 1) => ({ eventCode: 'overtaking-2027', ticketId, quantity, attendee })
 const problem = (code: string) => (error: unknown) => error instanceof CheckoutProblem && error.code === code
 
 function mockStripe(options: {
@@ -21,7 +21,7 @@ function mockStripe(options: {
     prices: { retrieve: async (id: string) => {
       calls.price.push(id)
       if (options.priceFailure) throw options.priceFailure
-      const ticket = site.tickets.find(item => item.stripePriceId === id)!
+      const ticket = tickets.find(item => item.stripePriceId === id)!
       return { id, active: true, type: 'one_time', billing_scheme: 'per_unit', currency: 'usd', unit_amount: prices[ticket.id as keyof typeof prices], product: `prod_${ticket.id}`, transform_quantity: null, ...options.price }
     } },
     // Deliberately no coupon or promotion APIs: customer checkout cannot need them.
@@ -29,7 +29,7 @@ function mockStripe(options: {
       create: async (params: any) => {
         calls.sessions.push(params)
         if (options.sessionFailure) throw options.sessionFailure
-        const ticket = site.tickets.find(item => item.stripePriceId === params.line_items[0].price)!
+        const ticket = tickets.find(item => item.stripePriceId === params.line_items[0].price)!
         const subtotal = prices[ticket.id as keyof typeof prices] * params.line_items[0].quantity
         return { id: 'cs_test_example', url: 'https://checkout.stripe.com/c/pay/cs_test_example', currency: 'usd', amount_subtotal: subtotal, amount_total: subtotal, total_details: { amount_discount: 0 }, ...options.session }
       },
@@ -48,9 +48,9 @@ for (const [ticketId, unitAmount] of Object.entries(prices)) {
       assert.equal(quote.discountAmount, 0)
       assert.equal(quote.promoCode, null)
       const mock = mockStripe()
-      await createTicketCheckout(body(ticketId, quantity), mock.stripe, origin, {})
+      await createTicketCheckout(body(ticketId, quantity), mock.stripe, origin, { RIW_2027_PROMO_ENABLED: 'true' })
       const session = mock.calls.sessions[0]
-      assert.deepEqual(session.line_items, [{ price: site.tickets.find(item => item.id === ticketId)!.stripePriceId, quantity }])
+      assert.deepEqual(session.line_items, [{ price: tickets.find(item => item.id === ticketId)!.stripePriceId, quantity }])
       assert.equal(session.allow_promotion_codes, true)
       assert.equal('discounts' in session, false)
       assert.equal('expectedTotal' in session.metadata, false)
@@ -79,7 +79,7 @@ test('client monetary/Stripe fields cannot discount or select a different price'
   const mock = mockStripe()
   await createTicketCheckout({ ...body('vip', 2), total: 1, unitAmount: 1, discountAmount: 99_999, couponId: 'evil', stripePriceId: 'evil', discounts: [{ coupon: 'evil' }] }, mock.stripe, origin, {})
   const params = mock.calls.sessions[0]
-  assert.equal(params.line_items[0].price, site.tickets.find(ticket => ticket.id === 'vip')!.stripePriceId)
+  assert.equal(params.line_items[0].price, tickets.find(ticket => ticket.id === 'vip')!.stripePriceId)
   assert.equal(params.line_items[0].quantity, 2)
   assert.equal(params.discounts, undefined)
 })
@@ -94,10 +94,10 @@ test('invalid attendee input makes no provider requests', async () => {
 
 test('disabled promotion removes Stripe entry without blocking base-price purchases', async () => {
   const mock = mockStripe()
-  await createTicketCheckout(body(), mock.stripe, origin, { DOMINION_PROMO_ENABLED: 'false' })
+  await createTicketCheckout(body(), mock.stripe, origin, { RIW_2027_PROMO_ENABLED: 'false' })
   assert.equal(mock.calls.sessions[0].allow_promotion_codes, false)
-  assert.deepEqual(promotionStatus({}), { enabled: true, discountAmount: 10000, scope: 'order', currency: 'usd' })
-  assert.equal(promotionStatus({ DOMINION_PROMO_CODE: 'bad code' }).enabled, false)
+  assert.deepEqual(promotionStatus({}), { enabled: false, discountAmount: 10000, scope: 'order', currency: 'usd' })
+  assert.equal(promotionStatus({ RIW_2027_PROMO_CODE: 'bad code' }).enabled, false)
   assert.equal('code' in promotionStatus({}), false)
 })
 
@@ -110,7 +110,10 @@ test('canonical redirects and existing fulfillment metadata are preserved', asyn
   assert.equal(params.metadata.ticketId, 'vip')
   assert.equal(params.metadata.attendeeEmail, attendee.email)
   assert.equal(params.metadata.quantity, '1')
-  assert.equal(params.metadata.pricingVersion, 'dominion2026-native-promo-v2')
+  assert.equal(params.metadata.pricingVersion, 'overtaking2027-native-promo-v1')
+  assert.equal(params.metadata.eventCode, 'overtaking-2027')
+  assert.equal(params.metadata.venue, 'Test venue')
+  assert.equal(params.metadata.inclusions, 'Conference and VIP')
   assert.deepEqual(params.payment_intent_data.metadata, params.metadata)
 })
 
@@ -178,4 +181,11 @@ test('failed promo lookup cannot prevent paid registration; legacy metadata rema
   console.warn = () => {}
   try { assert.equal(await paidPromotionCode(session, stripe), null) } finally { console.warn = originalWarn }
   assert.equal(await paidPromotionCode({ ...session, discounts: [], metadata: { pricingVersion: 'dominion2026-promo-v1', promoCode: 'OLD100' } }, stripe), 'OLD100')
+})
+
+test('old checkout tabs cannot start a purchase for a different conference', async () => {
+  const mock = mockStripe()
+  await assert.rejects(createTicketCheckout({ ...body(), eventCode: undefined }, mock.stripe, origin, {}), problem('EVENT_CHANGED'))
+  assert.equal(mock.calls.price.length, 0)
+  assert.equal(mock.calls.sessions.length, 0)
 })

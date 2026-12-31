@@ -1,3 +1,4 @@
+import { registrationEdition } from './registration-edition.ts'
 
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
@@ -20,7 +21,7 @@ function getConfig() {
 
   if (missing.length) {
     throw new Error(
-      `Missing DOMINION server environment variables: ${missing.join(', ')}`,
+      `Missing registration server environment variables: ${missing.join(', ')}`,
     )
   }
 
@@ -83,7 +84,7 @@ function escapeHtml(value: string) {
       "'": '&#39;',
     }
 
-    return entities[char]
+    return entities[char] ?? char
   })
 }
 
@@ -115,25 +116,19 @@ function ticketPrivileges(ticketId: string) {
   }
 }
 
-function emailLayout(content: string) {
-  const logo = process.env.DOMINION_LOGO_URL
-
-  const logoHtml = logo
-    ? `<img src="${escapeHtml(logo)}" alt="REIGN IN WEALTH — DOMINION 2026" width="220" style="display:block;max-width:100%;height:auto;margin:0 auto 24px;">`
-    : '<div style="font-size:24px;font-weight:bold;letter-spacing:2px;">REIGN IN WEALTH</div>'
-
+function emailLayout(edition: ReturnType<typeof registrationEdition>, content: string) {
   return `
   <!doctype html>
   <html>
-    <body style="margin:0;background:#111111;color:#f6f0e4;font-family:Arial,sans-serif;">
+    <body style="margin:0;background:#03271f;color:#f6f0e4;font-family:Arial,sans-serif;">
       <div style="max-width:640px;margin:0 auto;padding:32px 20px;">
         <div style="text-align:center;padding:28px 16px;border-bottom:1px solid #b99a55;">
-          ${logoHtml}
+          REIGN IN WEALTH
           <div style="color:#c9a85c;font-size:12px;letter-spacing:4px;">
-            DOMINION 2026
+            ${edition.title}
           </div>
           <h1 style="font-family:Georgia,serif;font-weight:normal;font-size:36px;margin:18px 0 8px;">
-            Occupy. Build. Multiply. Reign.
+            ${edition.dates}
           </h1>
         </div>
 
@@ -142,8 +137,7 @@ function emailLayout(content: string) {
         </div>
 
         <div style="border-top:1px solid #444;padding:20px 4px;color:#b7b0a3;font-size:12px;line-height:1.7;">
-          REIGN IN WEALTH CONFERENCE · DOMINION 2026<br>
-          December 11–12, 2026 · Yonkers, New York<br>
+          REIGN IN WEALTH CONFERENCE · ${edition.title}<br>
           Please retain this email for your registration records.
         </div>
       </div>
@@ -343,20 +337,16 @@ export async function processPaidSession(sessionId: string) {
     )
   }
 
-  const privileges = ticketPrivileges(registration.ticket_id)
+  const edition = registrationEdition(session.metadata)
+  const inclusions = session.metadata?.eventCode
+    ? edition.inclusions
+    : ticketPrivileges(registration.ticket_id).description
   const name = escapeHtml(registration.attendee_name)
   const safeTicket = escapeHtml(registration.ticket_name)
 
   const registrationNumber = escapeHtml(
     registration.registration_number,
   )
-
-  const hotelUrl = process.env.HOTEL_BOOKING_URL
-
-  const hotelHtml = hotelUrl
-    ? `<p><a href="${escapeHtml(hotelUrl)}" style="color:#c9a85c;">Book your hotel room</a></p>
-       <p style="font-size:12px;color:#b7b0a3;">The hotel rate previously advertised was $169 per night, with a November 11, 2026 booking deadline. Availability and rates are subject to the hotel's terms.</p>`
-    : '<p>Please contact the event organizer for the official hotel reservation link.</p>'
 
   // Read paid amounts from the verified Stripe session, never today's catalogue.
   // This preserves historic registrations after a price or promotion changes.
@@ -374,14 +364,14 @@ export async function processPaidSession(sessionId: string) {
     ? `<p><strong>Discount${promoCode ? ` (${escapeHtml(promoCode)})` : ''}:</strong> ${escapeHtml(formatPaidAmount(discountAmount))}</p>`
     : ''
 
-  const attendeeHtml = emailLayout(`
+  const attendeeHtml = emailLayout(edition, `
     <p>Hello ${name},</p>
 
     <h2 style="font-family:Georgia,serif;font-weight:normal;">
       Your registration is confirmed.
     </h2>
 
-    <p>We've verified your payment. Thank you for registering for REIGN IN WEALTH CONFERENCE — DOMINION 2026.</p>
+    <p>We've verified your payment. Thank you for registering for REIGN IN WEALTH CONFERENCE — ${edition.title}.</p>
 
     <div style="border:1px solid #c9a85c;padding:20px;margin:24px 0;">
       <div style="font-size:11px;letter-spacing:2px;color:#c9a85c;">REGISTRATION NUMBER</div>
@@ -391,22 +381,19 @@ export async function processPaidSession(sessionId: string) {
       <p>Quantity: ${registration.quantity}</p>
       ${discountHtml}
       <p><strong>Amount paid:</strong> ${escapeHtml(amount)}</p>
-      <p>Dates: December 11–12, 2026</p>
-      <p>Location: Yonkers, New York</p>
+      <p>Dates: ${edition.dates}</p>
+      ${edition.venue ? `<p>Location: ${escapeHtml(edition.venue)}</p>` : ''}
     </div>
 
     <h3 style="color:#c9a85c;">Your admission privileges</h3>
-    <p>${escapeHtml(privileges.description)}</p>
-
-    <h3 style="color:#c9a85c;">Hotel accommodation</h3>
-    ${hotelHtml}
+    <p>${escapeHtml(inclusions)}</p>
 
     <p>Keep this email and your registration number for check-in. This email is your registration confirmation; it is not a QR ticket.</p>
     <p>We look forward to welcoming you.</p>
-    <p>REIGN IN WEALTH<br>DOMINION 2026</p>
+    <p>REIGN IN WEALTH<br>${edition.title}</p>
   `)
 
-  const organizerHtml = emailLayout(`
+  const organizerHtml = emailLayout(edition, `
     <h2 style="font-family:Georgia,serif;font-weight:normal;">
       New ticket purchase
     </h2>
@@ -427,7 +414,7 @@ export async function processPaidSession(sessionId: string) {
   try {
     await deliverEmail(registration.id, 'attendee', {
       to: registration.attendee_email,
-      subject: `Your DOMINION 2026 registration — ${registration.registration_number}`,
+      subject: `Your ${edition.title} registration — ${registration.registration_number}`,
       html: attendeeHtml,
       idempotencyKey: `dominion-attendee-${registration.id}`,
     })
@@ -439,7 +426,7 @@ export async function processPaidSession(sessionId: string) {
   try {
     await deliverEmail(registration.id, 'organizer', {
       to: organizerEmail,
-      subject: `New DOMINION ticket purchase — ${registration.registration_number}`,
+      subject: `New ${edition.title} ticket purchase — ${registration.registration_number}`,
       html: organizerHtml,
       idempotencyKey: `dominion-organizer-${registration.id}`,
     })
@@ -450,6 +437,7 @@ export async function processPaidSession(sessionId: string) {
 
   return {
     paid: true,
+    edition,
     status: session.status,
     registrationNumber: registration.registration_number,
     ticketName: registration.ticket_name,

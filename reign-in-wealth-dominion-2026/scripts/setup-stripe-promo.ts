@@ -29,7 +29,7 @@ async function main() {
     process.exitCode = 2
   } else {
     console.log(`Ready: ${result.code} gives $100 USD off the order subtotal in ${result.mode} mode. Enter it on Stripe Checkout.`)
-    if (!result.entryEnabled) console.log('DOMINION_PROMO_ENABLED=false currently hides the promotion field on new website checkouts.')
+    if (!result.entryEnabled) console.log('RIW_2027_PROMO_ENABLED=false currently hides the promotion field on new website checkouts.')
   }
 }
 

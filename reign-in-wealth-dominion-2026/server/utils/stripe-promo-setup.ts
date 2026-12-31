@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type Stripe from 'stripe'
-import { site } from '../../app/data/site.ts'
+import { catalogue } from './admission.ts'
 import { asObject, CheckoutProblem, PROMO_DISCOUNT_AMOUNT, promotionConfiguration } from './ticket-pricing.ts'
 import type { PromoEnvironment } from './ticket-pricing.ts'
 import { validateTicketPrice } from './ticket-checkout.ts'
@@ -56,12 +56,16 @@ export async function configureStripePromotion(
 ) {
   const promotion = promotionConfiguration(options.environment ?? process.env)
   if (!promotion.valid) {
-    throw new CheckoutProblem(400, 'INVALID_PROMO_CONFIGURATION', 'DOMINION_PROMO_CODE must contain 1–64 letters, digits, or hyphens.')
+    throw new CheckoutProblem(400, 'INVALID_PROMO_CONFIGURATION', 'RIW_2027_PROMO_CODE must contain 1–64 letters, digits, or hyphens.')
   }
 
   // Finish all Price checks before creating any Stripe resources.
   const prices: Array<{ ticketId: string; priceId: string; amount: number; productId: string; livemode: boolean }> = []
-  for (const ticket of site.tickets) {
+  const tickets = catalogue()
+  if (!tickets.length || tickets.some(ticket => ticket.price * 100 <= PROMO_DISCOUNT_AMOUNT)) {
+    conflict('Configure the 2027 catalogue with eligible prices before setting up a promotion.')
+  }
+  for (const ticket of tickets) {
     const price = await stripe.prices.retrieve(ticket.stripePriceId, { expand: ['product'] })
     const productId = validateTicketPrice(ticket, price)
     prices.push({ ticketId: ticket.id, priceId: price.id, amount: price.unit_amount!, productId, livemode: price.livemode })
@@ -70,7 +74,7 @@ export async function configureStripePromotion(
   if (prices.some(price => price.livemode !== livemode)) conflict('Configured ticket Prices must belong to one Stripe mode.')
   const products = [...new Set(prices.map(price => price.productId))].sort()
   const fingerprint = createHash('sha256').update(JSON.stringify([promotion.code, products, 'usd', PROMO_DISCOUNT_AMOUNT])).digest('hex').slice(0, 16)
-  const intendedCouponId = `dominion2026_order100_v2_${fingerprint}`
+  const intendedCouponId = `overtaking2027_order100_v2_${fingerprint}`
   const summary = { code: promotion.code, scope: 'order', amountOff: PROMO_DISCOUNT_AMOUNT, currency: 'usd', mode: livemode ? 'LIVE' : 'TEST', entryEnabled: promotion.enabled, prices }
 
   const existingPromotion = await activePromotion(stripe, promotion.code)
@@ -93,12 +97,12 @@ export async function configureStripePromotion(
     try {
       coupon = await stripe.coupons.create({
         id: intendedCouponId,
-        name: 'DOMINION $100 off your order',
+        name: 'The Overtaking $100 off your order',
         duration: 'once',
         amount_off: PROMO_DISCOUNT_AMOUNT,
         currency: 'usd',
         applies_to: { products },
-        metadata: { campaign: 'dominion2026-native-promo-v2', scope: 'order', code: promotion.code },
+        metadata: { campaign: 'overtaking2027-native-promo-v2', scope: 'order', code: promotion.code },
         expand: ['applies_to'],
       }, { idempotencyKey: `create-${intendedCouponId}` })
       createdCoupon = true
@@ -118,7 +122,7 @@ export async function configureStripePromotion(
       active: true,
       // Stripe SDK 23 / API 2026-09-30.endive uses this nested shape.
       promotion: { type: 'coupon', coupon: coupon.id },
-      metadata: { campaign: 'dominion2026-native-promo-v2', scope: 'order' },
+      metadata: { campaign: 'overtaking2027-native-promo-v2', scope: 'order' },
     }, { idempotencyKey: `promotion-${intendedCouponId}` })
     createdPromotion = true
   } catch (error) {

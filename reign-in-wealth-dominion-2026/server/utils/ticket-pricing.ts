@@ -1,12 +1,13 @@
-import { site } from '../../app/data/site.ts'
+import { catalogue } from './admission.ts'
+import { eventCode } from '../../shared/types/ticket-pricing.ts'
 import type { TicketQuote } from '../../shared/types/ticket-pricing.ts'
 
 /** Stripe's native fixed-amount coupon applies once to the order subtotal. */
 export const PROMO_DISCOUNT_AMOUNT = 10_000
 
-export type PromoEnvironment = {
-  DOMINION_PROMO_CODE?: string
-  DOMINION_PROMO_ENABLED?: string
+export type PromoEnvironment = Record<string, string | undefined> & {
+  RIW_2027_PROMO_CODE?: string
+  RIW_2027_PROMO_ENABLED?: string
 }
 
 export class CheckoutProblem extends Error {
@@ -28,10 +29,10 @@ export function asObject(value: unknown): Record<string, unknown> {
 }
 
 export function promotionConfiguration(environment: PromoEnvironment = process.env) {
-  const code = (environment.DOMINION_PROMO_CODE?.trim() || 'DOMINION100').toUpperCase()
+  const code = (environment.RIW_2027_PROMO_CODE?.trim() || 'OVERTAKING100').toUpperCase()
   return {
     code,
-    enabled: environment.DOMINION_PROMO_ENABLED?.trim().toLowerCase() !== 'false',
+    enabled: environment.RIW_2027_PROMO_ENABLED?.trim().toLowerCase() === 'true',
     valid: /^[A-Z0-9-]{1,64}$/.test(code),
   }
 }
@@ -49,10 +50,13 @@ export function promotionStatus(environment: PromoEnvironment = process.env) {
 
 export function quoteTicket(input: unknown): TicketQuote {
   const body = asObject(input)
-  const ticket = site.tickets.find((item) => item.id === body.ticketId)
+  if (body.eventCode !== eventCode) {
+    throw new CheckoutProblem(409, 'EVENT_CHANGED', 'Please refresh the tickets page to see the 2027 program.')
+  }
+  const ticket = catalogue().find((item) => item.id === body.ticketId)
 
   if (!ticket) {
-    throw new CheckoutProblem(400, 'INVALID_TICKET', 'Please select a valid ticket.')
+    throw new CheckoutProblem(400, 'INVALID_TICKET', 'This admission is not available. Check the tickets page for updates.')
   }
 
   const quantity = body.quantity
@@ -66,7 +70,7 @@ export function quoteTicket(input: unknown): TicketQuote {
   }
 
   const unitAmount = ticket.price * 100
-  if (ticket.currency !== 'USD' || !Number.isSafeInteger(unitAmount) || unitAmount <= PROMO_DISCOUNT_AMOUNT) {
+  if (ticket.currency !== 'USD' || !Number.isSafeInteger(unitAmount) || unitAmount <= 0) {
     throw new CheckoutProblem(503, 'INVALID_CATALOGUE', 'Ticket pricing is temporarily unavailable.')
   }
 

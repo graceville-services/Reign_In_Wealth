@@ -1,4 +1,4 @@
-import type { Ticket } from '~/data/site'
+import { eventCode, type Ticket } from '#shared/types/ticket-pricing'
 
 type Attendee = {
   name: string
@@ -11,7 +11,7 @@ type CheckoutResponse = {
   error?: string
 }
 
-const STORAGE_KEY = 'dominion_checkout'
+const STORAGE_KEY = 'overtaking_2027_checkout'
 
 export function useTicketCheckout() {
   const loading = ref(false)
@@ -80,6 +80,7 @@ export function useTicketCheckout() {
           method: 'POST',
 
           body: {
+            eventCode,
             ticketId: ticket.id,
             quantity,
             attendee,

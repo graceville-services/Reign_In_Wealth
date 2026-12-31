@@ -1,5 +1,6 @@
 import type Stripe from 'stripe'
-import { site, type Ticket } from '../../app/data/site.ts'
+import { catalogue, type StripeTicket } from './admission.ts'
+import { eventCode } from '../../shared/types/ticket-pricing.ts'
 import { asObject, CheckoutProblem, promotionStatus, quoteTicket } from './ticket-pricing.ts'
 import type { PromoEnvironment } from './ticket-pricing.ts'
 
@@ -56,7 +57,7 @@ function siteOrigin(siteUrl: string) {
 }
 
 /** Also used by the one-time promotion setup preflight. */
-export function validateTicketPrice(ticket: Ticket, price: Stripe.Price): string {
+export function validateTicketPrice(ticket: StripeTicket, price: Stripe.Price): string {
   const productId = typeof price.product === 'string' ? price.product : price.product?.id
   const inactiveProduct = typeof price.product === 'object' && price.product !== null && ('deleted' in price.product || !price.product.active)
   if (!price.active || price.type !== 'one_time' || price.billing_scheme !== 'per_unit' || price.currency !== 'usd' || price.unit_amount !== ticket.price * 100 || price.transform_quantity || !productId || inactiveProduct) {
@@ -84,7 +85,7 @@ export async function createTicketCheckout(
   }
 
   const origin = siteOrigin(configuredSiteUrl)
-  const ticket = site.tickets.find((item) => item.id === quote.ticketId)!
+  const ticket = catalogue().find((item) => item.id === quote.ticketId)!
   if (!ticket.stripePriceId) throw configurationError('MISSING_STRIPE_PRICE')
 
   let price: Stripe.Price
@@ -98,7 +99,10 @@ export async function createTicketCheckout(
     quantity: String(quote.quantity),
     attendeeName: name,
     attendeeEmail: email,
-    pricingVersion: 'dominion2026-native-promo-v2',
+    eventCode,
+    pricingVersion: 'overtaking2027-native-promo-v1',
+    inclusions: ticket.inclusions.slice(0, 500),
+    venue: process.env.NUXT_PUBLIC_CONFERENCE_VENUE!.trim().slice(0, 500),
   }
 
   let session: Stripe.Checkout.Session
@@ -144,7 +148,7 @@ export async function paidPromotionCode(
         const resolved = await stripe.promotionCodes.retrieve(promotion)
         return resolved.code || null
       } catch (error) {
-        console.warn('DOMINION paid promo lookup failed:', stripeDiagnostic(error, 'promotion_lookup'))
+        console.warn('Conference paid promo lookup failed:', stripeDiagnostic(error, 'promotion_lookup'))
         return null
       }
     }
