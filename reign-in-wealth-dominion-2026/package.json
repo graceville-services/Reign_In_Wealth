@@ -1,5 +1,5 @@
 {
-  "name": "reign-in-wealth-dominion-2026",
+  "name": "reign-in-wealth-conference",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,8 @@
     "stripe:promo:setup": "node --experimental-strip-types scripts/setup-stripe-promo.ts"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "@fontsource/instrument-serif": "^6.0.1",
     "@supabase/supabase-js": "^2.117.3",
     "lucide-vue-next": "^0.468.0",
     "nuxt": "^4.6.1",

@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Reign in Wealth//The Overtaking 2027//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:the-overtaking-2027@reigninwealthconference.com
+DTSTAMP:20261231T000000Z
+DTSTART;VALUE=DATE:20271210
+DTEND;VALUE=DATE:20271212
+SUMMARY:The Overtaking — Reign in Wealth Conference
+DESCRIPTION:Fourth annual Reign in Wealth Conference. Save the dates.
+URL:https://reigninwealthconference.com/
+END:VEVENT
+END:VCALENDAR

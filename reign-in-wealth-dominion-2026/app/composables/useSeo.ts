@@ -2,12 +2,14 @@ export const useSeo = ({
   title,
   description,
   path = '/',
-  image = '/images/og-image.png',
+  image = '/2027/share.jpg',
+  alt = 'Golden wheat at sunrise for The Overtaking',
 }: {
   title: string
   description: string
   path?: string
   image?: string
+  alt?: string
 }) => {
   const config = useRuntimeConfig()
 
@@ -27,16 +29,16 @@ export const useSeo = ({
     ogTitle: title,
     ogDescription: description,
     ogType: 'website',
-    ogSiteName: 'DOMINION — Reign in Wealth Conference 2026',
+    ogSiteName: 'Reign in Wealth Conference',
     ogUrl: fullUrl,
     ogImage: fullImage,
-    ogImageAlt: title,
+    ogImageAlt: alt,
 
     twitterCard: 'summary_large_image',
     twitterTitle: title,
     twitterDescription: description,
     twitterImage: fullImage,
-    twitterImageAlt: title,
+    twitterImageAlt: alt,
 
     robots: 'index, follow, max-image-preview:large',
   })

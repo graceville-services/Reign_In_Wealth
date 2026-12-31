@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { site } from '../app/data/site.ts'
+import { tickets } from './catalogue-fixture.ts'
 import { configureStripePromotion } from '../server/utils/stripe-promo-setup.ts'
 import { CheckoutProblem } from '../server/utils/ticket-pricing.ts'
 
@@ -8,17 +8,17 @@ function setupMock(options: { price?: Record<string, unknown>; coupon?: Record<s
   const calls = { prices: [] as string[], couponReads: [] as string[], coupons: [] as any[], promotions: [] as any[] }
   const coupons = new Map<string, any>()
   const promotions: any[] = []
-  const products = site.tickets.map(ticket => `prod_${ticket.id}`).sort()
+  const products = tickets.map(ticket => `prod_${ticket.id}`).sort()
   function coupon(id = 'existing_coupon') {
     return { id, object: 'coupon', valid: true, livemode: false, amount_off: 10000, currency: 'usd', percent_off: null, duration: 'once', max_redemptions: null, redeem_by: null, applies_to: { products }, ...options.coupon }
   }
   function promotion(couponId = 'existing_coupon') {
-    return { id: 'promo_example', object: 'promotion_code', active: true, code: 'DOMINION100', livemode: false, customer: null, customer_account: null, expires_at: null, max_redemptions: null, restrictions: { first_time_transaction: false, minimum_amount: null, minimum_amount_currency: null }, promotion: { type: 'coupon', coupon: couponId }, ...options.promotion }
+    return { id: 'promo_example', object: 'promotion_code', active: true, code: 'OVERTAKING100', livemode: false, customer: null, customer_account: null, expires_at: null, max_redemptions: null, restrictions: { first_time_transaction: false, minimum_amount: null, minimum_amount_currency: null }, promotion: { type: 'coupon', coupon: couponId }, ...options.promotion }
   }
   const stripe = {
     prices: { retrieve: async (id: string) => {
       calls.prices.push(id)
-      const ticket = site.tickets.find(item => item.stripePriceId === id)!
+      const ticket = tickets.find(item => item.stripePriceId === id)!
       return { id, active: true, type: 'one_time', billing_scheme: 'per_unit', currency: 'usd', unit_amount: ticket.price * 100, product: { id: `prod_${ticket.id}`, active: true }, livemode: false, ...options.price }
     } },
     coupons: {
@@ -70,7 +70,7 @@ test('explicit apply creates a $100 per-order coupon and current-API native code
   assert.equal(mock.calls.coupons[0].params.amount_off, 10000)
   assert.deepEqual(mock.calls.coupons[0].params.applies_to.products, ['prod_gala', 'prod_regular', 'prod_vip'])
   const params = mock.calls.promotions[0].params
-  assert.equal(params.code, 'DOMINION100')
+  assert.equal(params.code, 'OVERTAKING100')
   assert.deepEqual(params.promotion, { type: 'coupon', coupon: result.couponId })
   assert.equal('coupon' in params, false)
   assert.equal(params.customer, undefined)
@@ -141,9 +141,9 @@ test('concurrent or lost creation responses recover the same checked resources',
 
 test('configured code is normalized and invalid configuration makes no requests', async () => {
   const mock = setupMock()
-  const result = await configureStripePromotion(mock.stripe, { apply: true, environment: { DOMINION_PROMO_CODE: ' new100 ' } })
+  const result = await configureStripePromotion(mock.stripe, { apply: true, environment: { RIW_2027_PROMO_CODE: ' new100 ' } })
   assert.equal(result.code, 'NEW100')
   const bad = setupMock()
-  await assert.rejects(configureStripePromotion(bad.stripe, { apply: true, environment: { DOMINION_PROMO_CODE: 'not a code' } }))
+  await assert.rejects(configureStripePromotion(bad.stripe, { apply: true, environment: { RIW_2027_PROMO_CODE: 'not a code' } }))
   assert.equal(bad.calls.prices.length, 0)
 })

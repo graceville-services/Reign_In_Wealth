@@ -1,8 +1,12 @@
 import Stripe from 'stripe'
+import { catalogue, registrationReady } from '../utils/admission.ts'
 import { createTicketCheckout, stripeDiagnostic, StripeProviderProblem } from '../utils/ticket-checkout.ts'
 import { CheckoutProblem } from '../utils/ticket-pricing.ts'
 
 export default defineEventHandler(async (event) => {
+  if (!registrationReady() || !catalogue().length) {
+    throw createError({ statusCode: 503, statusMessage: 'Registration is not open yet. Please check the tickets page for updates.' })
+  }
   const body = await readBody(event)
   const key = process.env.STRIPE_SECRET_KEY
   if (!key) {
@@ -13,7 +17,7 @@ export default defineEventHandler(async (event) => {
     return await createTicketCheckout(body, new Stripe(key), process.env.NUXT_PUBLIC_SITE_URL || '')
   } catch (error) {
     if (error instanceof CheckoutProblem) {
-      if (error.statusCode >= 500) console.error('DOMINION checkout configuration error:', error.code)
+      if (error.statusCode >= 500) console.error('The Overtaking checkout configuration error:', error.code)
       throw createError({ statusCode: error.statusCode, statusMessage: error.message, data: { code: error.code } })
     }
     const diagnostic = error instanceof StripeProviderProblem
@@ -21,7 +25,7 @@ export default defineEventHandler(async (event) => {
       : stripeDiagnostic(error, 'session_create')
     // Redacted provider detail belongs in server logs. The response contains
     // only diagnostic identifiers, never keys, attendee details, or raw objects.
-    console.error('DOMINION Stripe checkout failed:', diagnostic)
+    console.error('The Overtaking Stripe checkout failed:', diagnostic)
     const { message: _message, ...provider } = diagnostic
     throw createError({
       statusCode: 502,

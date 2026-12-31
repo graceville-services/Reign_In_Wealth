@@ -1,470 +1,148 @@
 export const site = {
   name: 'Reign in Wealth Conference',
-  theme: 'DOMINION',
-  tagline: 'Occupy. Build. Multiply. Reign.',
-  dates: 'December 11–12, 2026',
-  location: 'White Plains, New York',
-  domain: 'reigninwealthconference.com',
-  founded: '2021',
-
-  socials: {
-    instagram: 'https://instagram.com/reigninwealth',
-    website: 'https://reigninwealthconference.com',
-  },
-
-  hero: {
-    eyebrow: 'REIGN IN WEALTH CONFERENCE 2026',
-    title: 'DOMINION',
-    copy: 'You were never called to simply survive. You were called to build, own, multiply, and take your place.',
-    micro: 'Faith · Real Estate · Entrepreneurship · Wealth · Ownership · Impact',
-    video: '/cinematic/video.mov',
-    poster: '/cinematic/dominion-poster.svg',
-  },
-
-  founder: {
-    name: 'Kimona Hanson',
-    role: 'Founder & Visionary, Reign in Wealth',
-    image: '/images/kh.jpg',
-    bio: "Kimona Hanson is an award winning Realtor, real estate investor, entrepreneur, wealth strategist, and speaker with over $50 million in real estate sales. After leaving a successful career in healthcare leadership, she built a thriving real estate business and founded REIGN IN WEALTH INC., a nonprofit organization dedicated to financial literacy, entrepreneurship, ownership, and generational wealth. Known as The Millionaire Chick, Kimona inspires a community of 250,000+ followers across social media, combining biblical principles with practical wealth-building strategies. Through her nonprofit, mentorship programs, and conferences, she empowers individuals to transform their mindset, build assets, create opportunities, and establish lasting legacies. Her message is simple: Faith gives you the vision. Knowledge gives you the strategy. Action brings the transformation.",
-    quote: 'Pray. Prepare. Build. Own. Multiply.',
-  },
-
-  tickets: [
-    {
-      id: 'regular',
-      name: 'Regular Admission',
-      price: 250,
-      currency: 'USD',
-      stripePriceId: 'price_1UNBYMGclMcVOhpFTngOzz4H',
-      eyebrow: 'THE DOMINION EXPERIENCE',
-      description:
-        'Experience DOMINION from Friday Opening Night through Saturday’s wellness experience, wealth-building sessions, expert panels, networking, and Fundraising Gala.',
-      features: [
-        'Friday evening DOMINION Opening Night · 7:00 PM',
-        'Saturday LIV FIT: Strong Body, Strong Vision · 7:00 AM',
-        'The Dominion Main Conference',
-        'The Real Estate Investor’s Blueprint',
-        'From Land to Legacy',
-        'The Group Home Business Blueprint',
-        'Trading 101: Understanding the Markets',
-        'REITs: Real Estate Investing Without Buying a Property',
-        'The Dominion Wealth Panel',
-        'Beyond the License: The Real Estate Success Panel',
-        'Prophetic Intercession: Anointed to Build',
-        'Conference networking and educational experiences',
-        'Saturday Fundraising Gala · 7:00 PM',
-      ],
-      featured: false,
-    },
-    {
-      id: 'vip',
-      name: 'VIP Admission',
-      price: 397,
-      currency: 'USD',
-      stripePriceId: 'price_1UNBYqGclMcVOhpFb48ZcYkR',
-      eyebrow: 'ACCESS. STRATEGY. TRANSFORMATION.',
-      headline: 'Don’t Just Attend DOMINION. Experience It at Another Level.',
-      description:
-          'Everything in Regular Admission, plus an exclusive Friday afternoon experience featuring real estate career insights, wealth-building strategies, health and wellness conversations, and a private networking lunch with fellow professionals and experts.',
-  features: [
-        'Everything included with Regular Admission',
-        'Exclusive Friday VIP Experience · 12:00 PM–4:00 PM',
-        'The Real Estate Career Pivot',
-        'The Wealth Accelerator',
-        'Health Is My Wealth Panel',
-        'The Wealth & Wellness Inner Circle',
-        'VIP Networking Lunch',
-        'Intimate conversations, questions, and expert connections',
-      ],
-      featured: true,
-    },
-    {
-      id: 'gala',
-      name: 'Fundraising Gala Only',
-      price: 197,
-      currency: 'USD',
-      stripePriceId: 'price_1UNBZIGclMcVOhpFSilUtAkJ',
-      eyebrow: 'THE EVENING',
-      description:
-        'Join the Reign in Wealth Fundraising Gala for an elegant evening of celebration, philanthropy, purpose, impact, and meaningful connections.',
-      features: [
-        'Saturday, December 12 · 7:00 PM',
-        'Fundraising Gala admission',
-        'Gala experience and program',
-        'Networking and celebration',
-        'Fundraising and impact presentation',
-      ],
-      featured: false,
-    },
-  ],
-
-  pillars: [
-    {
-      number: '01',
-      title: 'Occupy',
-      body: 'Recognize the territory, opportunities, and spaces you have been called to enter.',
-      icon: 'Compass',
-    },
-    {
-      number: '02',
-      title: 'Build',
-      body: 'Turn vision into strategy through business, real estate, ownership, and execution.',
-      icon: 'Building2',
-    },
-    {
-      number: '03',
-      title: 'Multiply',
-      body: 'Move beyond simply earning money and learn how to multiply resources, assets, opportunities, relationships, and impact.',
-      icon: 'ChartNoAxesCombined',
-    },
-    {
-      number: '04',
-      title: 'Reign',
-      body: 'Lead with faith, wisdom, authority, integrity, and purpose.',
-      icon: 'Crown',
-    },
-  ],
-
-  experience: [
-    'Real estate and homeownership',
-    'Real estate investing',
-    'Entrepreneurship and business growth',
-    'Wealth-building strategies',
-    'Financial literacy',
-    'Ownership and asset acquisition',
-    'Mindset and personal development',
-    'Faith and spiritual activation',
-    'Health and wellness',
-    'Networking and strategic relationships',
-    'Legacy and generational wealth',
-    'Purpose and impact',
-  ],
-
-  schedule: [
-    {
-      day: 'FRIDAY · DEC 11',
-      time: '12:00 PM — 4:00 PM',
-      title: 'The Dominion VIP Experience',
-      type: 'VIP',
-      body: 'Access. Strategy. Transformation. The exclusive Friday VIP program includes The Real Estate Career Pivot, The Wealth Accelerator, Health Is My Wealth, The Wealth & Wellness Inner Circle, and VIP Networking Lunch. Individual session times will be announced.',
-    },
-    {
-      day: 'FRIDAY · DEC 11',
-      time: 'Within the VIP program',
-      title: 'The Real Estate Career Pivot',
-      type: 'VIP',
-      body: 'From Career Change to Commission Checks. Join Kimona Hanson, her broker, and successful real estate professionals to explore entering the industry, building clientele, generating sales, and growing a real estate career.',
-    },
-    {
-      day: 'FRIDAY · DEC 11',
-      time: 'Within the VIP program',
-      title: 'The Wealth Accelerator',
-      type: 'VIP',
-      body: 'The Blueprint to Build, Protect & Multiply Your Money. Explore financial planning, investing, asset acquisition, wealth protection, and practical strategies for long-term financial growth.',
-    },
-    {
-      day: 'FRIDAY · DEC 11',
-      time: 'Within the VIP program',
-      title: 'Health Is My Wealth',
-      type: 'VIP',
-      body: 'The Ultimate Wealth & Wellness Conversation. An intimate panel with health and wellness professionals discussing physical health, mental wellness, prevention, longevity, and sustainable success.',
-    },
-    {
-      day: 'FRIDAY · DEC 11',
-      time: 'Within the VIP program',
-      title: 'The Wealth & Wellness Inner Circle',
-      type: 'VIP',
-      body: 'An intimate, interactive conversation about financial well-being, personal health, mindset, lifestyle, and building a life you can actually enjoy.',
-    },
-    {
-      day: 'FRIDAY · DEC 11',
-      time: 'Within the VIP program',
-      title: 'VIP Networking Lunch',
-      type: 'VIP',
-      body: 'Enjoy lunch while connecting with entrepreneurs and professionals, building relationships, and exchanging ideas in an intimate environment.',
-    },
-    {
-      day: 'FRIDAY · DEC 11',
-      time: '7:00 PM',
-      title: 'DOMINION Opening Night',
-      type: 'MAIN',
-      body: 'The official opening of REIGN IN WEALTH CONFERENCE 2026. An evening of faith, vision, inspiration, and preparation for the next level of ownership, wealth, and impact.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: '7:00 AM',
-      title: 'LIV FIT: Strong Body, Strong Vision',
-      type: 'WELLNESS',
-      body: 'Start the morning with movement, energy, and intentional wellness. Your health is part of your wealth.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: 'Time to be announced',
-      title: 'Prophetic Intercession: Anointed to Build',
-      type: 'SESSION',
-      body: 'Praying Over Your Business, Finances & Territory. A time of prayer and prophetic intercession for entrepreneurs, professionals, and visionaries seeking God’s wisdom, direction, and favor.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: 'Time to be announced',
-      title: 'The Real Estate Investor’s Blueprint',
-      type: 'SESSION',
-      body: 'From First Property to Wealth-Building Portfolio. Learn about identifying opportunities, financing, evaluating deals, and building assets through property ownership.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: 'Time to be announced',
-      title: 'From Land to Legacy',
-      type: 'SESSION',
-      body: 'The Power of Real Estate Development. Explore land opportunities, planning, financing, construction, and creating long-term value through property development.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: 'Time to be announced',
-      title: 'The Group Home Business Blueprint',
-      type: 'SESSION',
-      body: 'How to Turn Residential Real Estate Into a Purpose-Driven Business. Explore the group-home business model, operational considerations, licensing requirements, startup planning, and potential opportunities.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: 'Time to be announced',
-      title: 'Trading 101: Understanding the Markets',
-      type: 'SESSION',
-      body: 'An Introduction to Trading, Risk & Opportunity. Understand financial markets, trading fundamentals, risk management, and what beginners should know before putting money into the market.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: 'Time to be announced',
-      title: 'REITs: Real Estate Investing Without Buying a Property',
-      type: 'SESSION',
-      body: 'Discover how Real Estate Investment Trusts work, how investors can gain exposure to income-producing properties, and the potential benefits and risks.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: 'Time to be announced',
-      title: 'The Dominion Wealth Panel',
-      type: 'PANEL',
-      body: 'Making Money Is One Thing. Building Wealth Is Another. Financial professionals, investors, and wealth-building experts discuss financial literacy, investing, asset protection, entrepreneurship, and generational wealth.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: 'Time to be announced',
-      title: 'Beyond the License: The Real Estate Success Panel',
-      type: 'PANEL',
-      body: 'From New Agent to Top Producer. Join Kimona Hanson, her broker, and successful Realtors to discuss lead generation, branding, finding clients, choosing a brokerage, joining a team, and building a consistent real estate business.',
-    },
-    {
-      day: 'SATURDAY · DEC 12',
-      time: '7:00 PM',
-      title: 'Reign in Wealth Fundraising Gala',
-      type: 'GALA',
-      body: 'An elegant evening of celebration, philanthropy, purpose, impact, and meaningful connections.',
-    },
-  ],
-
-  gala: {
-    title: 'Reign in Wealth Fundraising Gala',
-    date: 'Saturday, December 12, 2026',
-    time: '7:00 PM',
-    price: 197,
-    description:
-      'A separate evening experience for guests who want to join the celebration, dinner, networking, fundraising, and impact presentation without attending the main conference.',
-
-    includes: [
-      'Gala admission',
-      'Gala experience and program',
-      'Dinner',
-      'Networking',
-      'Celebration',
-      'Fundraising and impact presentation',
-      'Special presentations and recognition, if applicable',
-    ],
-  },
-
-  ticketNotice: {
-    title:
-      'All Regular + VIP Conference Tickets Include the Reign in Wealth Fundraising Gala.',
-    body:
-      'Gala-only tickets are available for guests who would like to attend Saturday evening without attending the conference.',
-  },
-
-  hotel: {
-    name: 'Sonesta Hotel',
-    rate: '$241 USD / night',
-    bookingDeadline: 'December 11, 2026',
-    address: '66 Hale Ave White Plains, New York 10601, United States',
-    phone: '',
-    groupName: 'Reign in Wealth Conference 2026',
-    bookingUrl: 'https://www.sonesta.com/hotels/ny4225-sonesta-white-plains-downtown/rooms?checkIn=2026-12-11&checkOut=2026-12-12&rooms=1&lat=0&lng=0&locationTitle=',
-    image: '/placeholders/hotel.svg',
-  },
-
-  sponsors: [
-    {
-      name: 'Your Sponsor Name',
-      logo: '/placeholders/sponsor.svg',
-    },
-    {
-      name: 'Your Partner Name',
-      logo: '/placeholders/sponsor.svg',
-    },
-    {
-      name: 'Your Sponsor Name',
-      logo: '/placeholders/sponsor.svg',
-    },
-    {
-      name: 'Your Partner Name',
-      logo: '/placeholders/sponsor.svg',
-    },
-  ],
-
-  support: {
-    sponsorship: {
-      eyebrow: 'PARTNER WITH DOMINION',
-      title: 'Put your brand behind the movement.',
-      body: 'Partner with Reign in Wealth to connect your organization with entrepreneurs, investors, professionals, families, and emerging leaders committed to ownership, wealth creation, faith, and impact.',
-      cta: 'Become a Sponsor',
-      email: 'Info@reigninwealth.com',
-    },
-
-    donations: {
-      eyebrow: 'FUEL THE MISSION',
-      title: 'Help us expand the impact.',
-      body: 'Your contribution helps support the mission of Reign in Wealth and creates opportunities for education, empowerment, community, and wealth-building initiatives.',
-      cta: 'Make a Donation',
-      url: 'https://www.givesendgo.com/healthhopeglobal',
-    },
-  },
-
-  gallery: [
-    '/images/events/1.jpg',
-    '/images/events/2.jpg',
-    '/images/events/3.jpg',
-    '/images/events/4.jpg',
-    '/images/events/5.jpg',
-    '/images/events/6.jpg',
-    '/images/events/exp1.jpg',
-    '/images/events/ex2.jpg',
-    '/images/events/exp3.jpg',
-    '/images/events/exp5.jpg',
-    '/images/events/exp6.jpg',
-    '/images/events/exp7.jpg',
-    '/images/events/exp8.jpg',
-    '/images/events/exp9.jpg',
-    '/images/events/exp10.jpg',
-    '/images/events/exp11.jpg',
-  ],
-
-  testimonials: [
-    {
-      quote:
-        'REIGN IN WEALTH completely shifted my mindset about money, purpose, and what’s possible for my life.',
-      name: 'Danielle M.',
-      role: 'Previous Attendee',
-    },
-    {
-      quote:
-        'I walked in needing direction and walked out with clarity, strategy, and confidence.',
-      name: 'Tash B.',
-      role: 'Previous Attendee',
-    },
-    {
-      quote:
-        'The connections I made were just as valuable as the information. Such an amazing experience!',
-      name: 'Simone D.',
-      role: 'Previous Attendee',
-    },
-  ],
-
-  speakers: [
-    {
-      name: 'Sika Smith',
-      title: 'Speaker / Expert',
-      expertise: '',
-      bio: '',
-      image: '/images/speakers/Sika Smith.JPG',
-      social: '#',
-    },
-    {
-      name: 'Speaker Announcement Coming Soon',
-      title: 'Speaker / Expert',
-      expertise: '',
-      bio: '',
-      image: '/placeholders/speaker-02.svg',
-      social: '#',
-    },
-    {
-      name: 'Speaker Announcement Coming Soon',
-      title: 'Speaker / Expert',
-      expertise: '',
-      bio: '',
-      image: '/placeholders/speaker-03.svg',
-      social: '#',
-    },
-  ],
-
-  faqs: [
-    [
-      'Where is the conference being held?',
-      'REIGN IN WEALTH CONFERENCE 2026 takes place in White Plains, New York. Final venue details will be announced when confirmed.',
-    ],
-    [
-      'What does Regular Admission include?',
-      'Regular Admission is $250 and includes Friday DOMINION Opening Night, Saturday LIV FIT, the Saturday main conference sessions and featured panels, networking and educational experiences, and the Saturday evening Fundraising Gala.',
-    ],
-    [
-      'What is included with VIP Admission?',
-      'VIP Admission is $397 and includes everything in Regular Admission, plus the exclusive Friday VIP Experience from 12:00 PM–4:00 PM. The VIP program features The Real Estate Career Pivot, The Wealth Accelerator, Health Is My Wealth, The Wealth & Wellness Inner Circle, and VIP Networking Lunch.',
-    ],
-    [
-      'What is the VIP Experience?',
-      'The Dominion VIP Experience is an exclusive Friday afternoon program themed around access, strategy, and transformation. It focuses on real estate careers, financial growth, health and wellness, expert conversations, and networking. Individual session times will be announced.',
-    ],
-    [
-      'Is the Fundraising Gala included with conference admission?',
-      'Yes. All Regular and VIP admission tickets include access to the Reign in Wealth Fundraising Gala on Saturday evening.',
-    ],
-    [
-      'Can I purchase a Gala-only ticket?',
-      'Yes. Gala-only admission is $197 for guests who want to attend the Saturday evening Gala without attending the main conference.',
-    ],
-    [
-      'What time is the Fundraising Gala?',
-      'The Reign in Wealth Fundraising Gala takes place Saturday, December 12, 2026, at 7:00 PM.',
-    ],
-    [
-      'What sessions are included in the Saturday conference?',
-      'Saturday features LIV FIT: Strong Body, Strong Vision; Prophetic Intercession: Anointed to Build; The Real Estate Investor’s Blueprint; From Land to Legacy; The Group Home Business Blueprint; Trading 101: Understanding the Markets; REITs: Real Estate Investing Without Buying a Property; The Dominion Wealth Panel; and Beyond the License: The Real Estate Success Panel. Session times will be announced.',
-    ],
-    [
-      'What is included with the Gala-only ticket?',
-      'The $197 Gala-only ticket includes Saturday evening Gala admission and the Gala experience and program, with an evening centered on celebration, networking, philanthropy, fundraising, and impact.',
-    ],
-    [
-      'What should I wear?',
-      'Dress-code guidance will be announced when finalized.',
-    ],
-    [
-      'Is parking available?',
-      'Parking information will be announced when confirmed.',
-    ],
-    [
-      'Are tickets refundable or transferable?',
-      'The ticket refund and transfer policy will be published once finalized.',
-    ],
-    [
-      'Can I become a vendor?',
-      'Vendor opportunities and application details will be announced when finalized.',
-    ],
-    [
-      'How can my company become a sponsor?',
-      'Use the sponsorship contact form to submit an inquiry about partnering with Reign in Wealth.',
-    ],
-    [
-      'Do I need to already own a business or property to attend?',
-      'No. DOMINION welcomes entrepreneurs, professionals, aspiring Realtors, investors, business owners, and people who want to learn about wealth-building, real estate, financial literacy, wellness, faith, and ownership.',
-    ],
-  ],
+  theme: 'The Overtaking',
+  dates: 'December 10–11, 2027',
+  title: 'The Overtaking 2027 — Reign in Wealth Conference',
+  description: 'Join Kimona Hanson December 10–11, 2027, for prophetic prayer, VIP wellness, real estate development, group homes, REITs, stocks and financial education.',
+  email: 'Info@reigninwealth.com',
+  instagram: 'https://instagram.com/reigninwealth',
 }
 
-export type Ticket = typeof site.tickets[number]
+export function inquire(topic: string) {
+  return `mailto:${site.email}?subject=${encodeURIComponent('The Overtaking 2027 — ' + topic)}`
+}
+
+export const weekend = [
+  {
+    day: 'Friday', date: 'December 10',
+    events: [
+      { time: 'Morning', title: 'The VIP Experience', group: 'VIP only · Women', id: 'vip' },
+      { time: '7–10 PM', title: 'Prophetic Night', group: 'Main conference', id: 'prophetic-night' },
+    ],
+  },
+  {
+    day: 'Saturday', date: 'December 11',
+    events: [
+      { time: 'Morning', title: 'LIVFIT', group: 'Movement & connection', id: 'livfit' },
+      { time: '10 AM–4 PM', title: 'Real estate & investing', group: 'Main conference', id: 'sessions' },
+      { time: 'Evening', title: 'Fundraising Gala', group: 'Gala', id: 'gala' },
+    ],
+  },
+]
+
+export const copy = {
+  tagline: "In 2026, we declared Dominion. In 2027, we’re overtaking.",
+  opening: "What would you build if you knew how to fund it, who to call and what the numbers needed to look like?",
+  welcome: "For two days, we’re bringing the people who pray over the vision into the same room as the people who know how to build it.",
+  invitation: "Come spend Friday with us in prophetic worship and prayer. On Saturday, get inside a real estate development deal. Explore the business of group homes. Learn how people invest in property through REITs and what it means to own shares in a company.",
+  harvest: "In Amos 9:13, the harvest is so abundant that the person preparing the ground for the next season catches up with the person still gathering the last one.",
+  vip: "I want to ask you something. When was the last time you sat down with someone who asked what you wanted for your life, listened to your answer and helped you work out what it would take?",
+  vipIntro: "That’s why I keep VIP intimate. You’ll have time to ask questions, learn from the women beside you and put a plan on paper before the main conference begins.",
+  prayer: "There are things you’ve been praying about in private. Bring them into the room.",
+  prophecy: "This is the night we gather to worship, hear the Word and pray together. We’ll open Amos 9:13, spend time in prophetic ministry and lift up our families, our work and the decisions we’re carrying into the new year.",
+  prayerInvitation: "Maybe you’re believing God for direction. Maybe you’re grateful for what He’s already done and you need wisdom for what comes next. Come with your testimony. Come with your questions. Come ready to pray.",
+  livfit: "Before the first session, join LIVFIT for movement and a chance to connect with the people you’ll be learning alongside. Bring comfortable clothes and a water bottle.",
+  property: "Think about the last apartment building you drove past. Somebody found the land. Somebody funded the project. Somebody built it. Somebody manages it. And somebody may own a share of it without ever stepping inside.",
+  saturday: "For six hours, we’ll take you behind the scenes of the real estate business. We’ll look at the numbers, the decisions and the people involved at each stage. Then we’ll step into the stock market and look at other ways to invest.",
+  mission: "When I talk about legacy, I think about the children at Save Them Young Orphanage in Ghana. Through Reign in Wealth Inc., we’re helping build a school where they can learn.",
+  gala: "Join me for dinner as we celebrate what this community has already made possible and raise funds for the next phase of the school. You’ll hear why this mission is personal to me and how you can help.",
+  role: "Realtor®, investor, entrepreneur and founder of Reign in Wealth Inc.",
+  story: "It took me four attempts to pass my real estate licensing exam. In my first year as an agent, I earned six figures. I tell you both parts because if I had stopped at the third attempt, you would never have heard the second half.",
+  founder: "I created Reign in Wealth because I wanted a place where we could pray about ownership on Friday night and sit down with the people who could walk us through the process on Saturday morning.",
+  invitationFromHost: "This year, I want you to meet the people behind the buildings and the businesses. Ask them what went wrong, what it cost and what they would do differently if they started again.",
+  partnership: "Does your organization help people understand money, buy property or build a business? Let’s talk about bringing your expertise to the Reign in Wealth community.",
+  closing: "Join us December 10–11, 2027, for the 4th Annual Reign in Wealth Conference. Bring the vision you’ve been praying over. Let’s put a plan behind it.",
+}
+
+export type Topic = { title: string; question?: string; body: string }
+
+export const vipTopics: Topic[] = [
+  {
+    title: "Identity Reframing with Kimona Hanson",
+    question: "What have you been telling yourself you’re not ready for?",
+    body: "We’ll look at a belief that keeps showing up in your decisions. Maybe you’ve been calling yourself “bad with money” or waiting for someone to tell you you’re qualified. We’ll use Romans 12:2 to challenge that belief and choose one action that reflects who you’re becoming.",
+  },
+  {
+    title: "Faith, Mental Health & Emotional Wellness",
+    question: "What are you carrying that nobody sees?",
+    body: "We’ll talk honestly about prayer and therapy, the pressure to be strong for everyone and the guilt that can come with saying no. Practice language for setting a boundary and learn what to ask a therapist who respects your faith. You can participate without sharing private experiences.",
+  },
+  {
+    title: "Beauty & Wellness",
+    question: "What does caring for your body look like on a week when everybody needs you?",
+    body: "Bring your questions about skincare, everyday wellness and making time for your own care. We’ll talk about how to build a routine you can keep when business, family and travel compete for your attention.",
+  },
+  {
+    title: "Financial Wellness: The Million-Dollar Money Map",
+    question: "If your goal is $1 million a year, what would have to change?",
+    body: "We’ll separate sales from profit and personal income, identify what to track each month and work backward from a sample revenue goal to the sales and expenses behind it. The million-dollar example is for planning. Earnings aren’t guaranteed. Bring the numbers you have and think about the next 90 days. You won’t have to share your financial details with the room.",
+  },
+]
+
+export const sessions: Topic[] = [
+  {
+    title: "From Vacant Land to a Finished Development",
+    body: "You spot a vacant lot. Can you build on it? Follow a developer’s decisions from the first site visit through zoning, permits, financing and construction. Find out what happens when costs rise or the project takes longer than expected.",
+  },
+  {
+    title: "Would You Buy This Property?",
+    body: "A building brings in $6,000 a month. How much is left after financing, taxes, insurance, vacancies and repairs? We’ll work through a sample deal and identify the questions the listing doesn’t answer.",
+  },
+  {
+    title: "Real Estate Without the Keys: Inside REITs",
+    body: "A real estate investment trust can give you a stake in a business that owns or finances properties. Explore how publicly traded REITs work, where distributions come from and why share prices can fall. Compare that with owning a building yourself.",
+  },
+  {
+    title: "Group Homes: The Property, the People and the Business",
+    body: "Owning a house and operating a group home are different responsibilities. We’ll explore what residents need and the questions owners and operators must ask about local requirements, staffing, funding and daily care.",
+  },
+  {
+    title: "Beyond the Commission: Other Ways to Earn in Real Estate",
+    body: "From property management to inspections and renovation services, find out who gets hired before and after closing, how these businesses earn revenue and what it takes to enter each field.",
+  },
+  {
+    title: "The Stock Market in Plain English",
+    body: "What do you own when you buy a share? We’ll compare individual stocks and funds, explore how dividends work and discuss what can cause an investment to lose value.",
+  },
+  {
+    title: "Financial Education: You Earned It. Where Did It Go?",
+    body: "Whether you earn a paycheck, commissions or business income, learn how to track what comes in, what goes out and what’s left. We’ll talk about debt, taxes, savings and the difference between revenue and profit.",
+  },
+]
+
+export const faqs: Topic[] = [
+  { title: "Do I need a real estate license or a business?", body: "No. You can join us whether you’re buying your first property, earning a paycheck, running a business or exploring investing for the first time." },
+  { title: "Is the whole conference for women?", body: "The Friday daytime VIP experience is designed for women. Friday evening and Saturday are open to everyone." },
+  { title: "Do I have to share my financial information?", body: "No. You can use the examples provided and keep your own numbers private." },
+  { title: "What should I bring?", body: "A notebook, a pen, your questions and comfortable clothes for LIVFIT." },
+]
+
+export const reviews = [
+  {
+    quote:
+      'REIGN IN WEALTH completely shifted my mindset about money, purpose, and what’s possible for my life.',
+    name: 'Danielle M.',
+    role: 'Previous Attendee',
+  },
+  {
+    quote:
+      'I walked in needing direction and walked out with clarity, strategy, and confidence.',
+    name: 'Tash B.',
+    role: 'Previous Attendee',
+  },
+  {
+    quote:
+      'The connections I made were just as valuable as the information. Such an amazing experience!',
+    name: 'Simone D.',
+    role: 'Previous Attendee',
+  },
+]
+
+export const gallery = [
+  { src: '/2027/1.webp', alt: 'A woman with her hand raised in worship' },
+  { src: '/2027/5.webp', alt: 'Guests sharing a conversation around the table' },
+  { src: '/2027/exp10.webp', alt: 'Two guests worshipping with the congregation' },
+  { src: '/2027/exp5.webp', alt: 'A quiet moment of prayer at Reign in Wealth' },
+  { src: '/2027/exp11.webp', alt: 'A speaker at the Reign in Wealth lectern' },
+  { src: '/2027/exp9.webp', alt: 'Attendees gathered for a group photograph' },
+]

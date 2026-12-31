@@ -17,6 +17,7 @@ const emailPending = ref(false)
 const loading = ref(true)
 const paid = ref(false)
 const ticketName = ref('')
+const edition = ref<{ title: string; dates: string; venue: string }>()
 const quantity = ref(1)
 const attendeeName = ref('')
 const attendeeEmail = ref('')
@@ -36,9 +37,9 @@ const {
 } = useTicketCheckout()
 
 useSeo({
-  title: 'Registration Confirmed | DOMINION 2026',
+  title: 'Registration status — Reign in Wealth Conference',
   description:
-    'Your DOMINION 2026 registration has been confirmed.',
+    'Check your Reign in Wealth registration and payment status.',
   path: '/tickets/success',
 })
 
@@ -67,6 +68,7 @@ onMounted(async () => {
       try {
         const result = await $fetch<{
           paid: boolean
+          edition?: { title: string; dates: string; venue: string }
           status?: string | null
           ticketName?: string | null
           quantity?: number
@@ -87,6 +89,7 @@ onMounted(async () => {
 
         if (result.paid) {
           paid.value = true
+          edition.value = result.edition
           // Only display payment amounts verified by the server with Stripe.
           amountTotal.value = typeof result.amountTotal === 'number' ? result.amountTotal : null
           paymentSubtotal.value = typeof result.subtotal === 'number' ? result.subtotal : null
@@ -182,7 +185,7 @@ onMounted(async () => {
             class="mx-auto mt-10 max-w-xl border border-white/10 bg-white/[.03] p-6 text-left md:p-8"
           >
             <div class="font-mono text-[9px] font-bold uppercase tracking-[.18em] text-gold">
-              YOUR TICKET
+              {{ edition?.title }} · YOUR TICKET
             </div>
 
             <div class="mt-3 font-serif text-3xl">
@@ -217,7 +220,7 @@ onMounted(async () => {
 
             <div class="mt-5 grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
               <div>
-                <div class="text-[9px] font-bold uppercase tracking-[.16em] text-cream/40">
+                <div class="text-[9px] font-bold uppercase tracking-[.16em] text-cream/70">
                   Quantity
                 </div>
 
@@ -227,22 +230,22 @@ onMounted(async () => {
               </div>
 
               <div>
-                <div class="text-[9px] font-bold uppercase tracking-[.16em] text-cream/40">
+                <div class="text-[9px] font-bold uppercase tracking-[.16em] text-cream/70">
                   Dates
                 </div>
 
                 <div class="mt-1 text-sm text-cream/80">
-                  December 11–12, 2026
+                  {{ edition?.dates }}
                 </div>
               </div>
 
-              <div class="sm:col-span-2">
-                <div class="text-[9px] font-bold uppercase tracking-[.16em] text-cream/40">
+              <div v-if="edition?.venue" class="sm:col-span-2">
+                <div class="text-[9px] font-bold uppercase tracking-[.16em] text-cream/70">
                   Location
                 </div>
 
                 <div class="mt-1 text-sm text-cream/80">
-                  Yonkers, New York
+                  {{ edition?.venue }}
                 </div>
               </div>
             </div>
@@ -278,7 +281,7 @@ onMounted(async () => {
 
           <div class="mt-10 flex flex-wrap justify-center gap-3">
             <NuxtLink
-              to="/experience"
+              to="/#experience"
               class="inline-flex items-center gap-2 bg-gold px-5 py-3 text-xs font-extrabold uppercase tracking-[.16em] text-black transition hover:bg-gold-light"
             >
               Explore the experience
@@ -315,7 +318,7 @@ onMounted(async () => {
 
           <p
             v-if="error"
-            class="mx-auto mt-4 max-w-xl text-xs text-cream/40"
+            class="mx-auto mt-4 max-w-xl text-xs text-cream/70"
           >
             {{ error }}
           </p>
