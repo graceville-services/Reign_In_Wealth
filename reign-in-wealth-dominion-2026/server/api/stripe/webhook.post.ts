@@ -2,8 +2,9 @@
 import Stripe from 'stripe'
 import {
   getStripeClient,
+  isConferenceOrder,
   processPaidSession,
-} from '../../utils/dominion-registration'
+} from '../../utils/dominion-registration.ts'
 
 export default defineEventHandler(async (event) => {
   // Validate configuration when a webhook request arrives,
@@ -37,11 +38,7 @@ export default defineEventHandler(async (event) => {
       signature,
       webhookSecret,
     )
-  } catch (error) {
-    console.error(
-      'Stripe webhook signature verification failed:',
-      error,
-    )
+  } catch {
 
     throw createError({
       statusCode: 400,
@@ -54,6 +51,7 @@ export default defineEventHandler(async (event) => {
     stripeEvent.type === 'checkout.session.async_payment_succeeded'
   ) {
     const session = stripeEvent.data.object as Stripe.Checkout.Session
+    if (!isConferenceOrder(session.metadata)) return { received: true }
 
     try {
       const result = await processPaidSession(session.id)
@@ -66,8 +64,7 @@ export default defineEventHandler(async (event) => {
     } catch (error) {
       console.error('Stripe webhook processing failed:', {
         eventId: stripeEvent.id,
-        sessionId: session.id,
-        error,
+        reason: error instanceof Error ? error.message.slice(0, 120) : 'unknown',
       })
 
       // A non-2xx response tells Stripe to retry.

@@ -6,7 +6,6 @@ import { site } from '~/data/site'
 const props = defineProps<{ ticket: Ticket }>()
 const emit = defineEmits<{ close: [] }>()
 const { checkout, loading, error } = useTicketCheckout()
-const promoEnabled = useTicketPromotion()
 const attendeeName = ref('')
 const attendeeEmail = ref('')
 const quantity = ref(1)
@@ -35,7 +34,8 @@ async function submitCheckout() {
       </div>
       <h2 id="checkout-heading">{{ ticket.name }}</h2>
       <p>{{ site.dates }} · ${{ ticket.price }} USD per person</p>
-      <p>{{ ticket.inclusions }}</p>
+      <p v-if="ticket.testMode" class="test" role="status">Test checkout · No real charge or admission. Use a test card and an inbox you control.</p>
+      <p v-if="!ticket.testMode">{{ ticket.inclusions }}</p>
       <div class="line quantity">
         <span>Quantity</span>
         <button type="button" aria-label="Decrease quantity" class="round" :disabled="quantity <= 1 || loading" @click="quantity--"><Minus /></button>
@@ -49,9 +49,8 @@ async function submitCheckout() {
         <input v-model="attendeeEmail" type="email" autocomplete="email" required maxlength="254" :disabled="loading">
       </label>
       <p>Your confirmation will go to this address.</p>
-      <div class="line total" aria-live="polite"><span>Subtotal</span> ${{ ticket.price * quantity }} USD</div>
-      <p v-if="promoEnabled">Enter any promotion code on Stripe and review your total before paying.</p>
-      <p>{{ ticket.terms }}</p>
+      <div class="line total" aria-live="polite"><span>Total</span> ${{ ticket.price * quantity }} USD</div>
+      <p v-if="ticket.terms">{{ ticket.terms }}</p>
       <p v-if="error" role="alert">{{ error }}</p>
       <button type="submit" class="btn" :disabled="loading">
         {{ loading ? 'Opening secure checkout…' : 'Continue to Stripe' }} <ArrowUpRight />
@@ -67,6 +66,7 @@ h2 { margin-top: 20px; font-size: 47px; }
 .line { display: flex; gap: 14px; align-items: center; }
 .line > :first-child { margin-right: auto; }
 p:not(.eyebrow) { margin-top: 12px; font-size: 15px; color: var(--sub); }
+p.test { background: #efe8d7; color: var(--forest); padding: 12px; }
 p[role="alert"] { color: #912510; }
 .quantity, .total { margin-top: 24px; font-weight: 600; padding-block: 18px; border-block: 1px solid var(--rule); }
 .round { border-color: var(--rule); }

@@ -1,32 +1,56 @@
 # The Overtaking 2027
 
-The 4th Annual Reign in Wealth Conference takes place December 10–11, 2027. The Nuxt application stays in its existing deployment directory.
+The fourth annual Reign in Wealth Conference takes place December 10–11, 2027. The Nuxt app stays in its original deployment directory.
 
-## Run and verify
+## Local checks
 
-Use Node 22.18+ or 24. Run these commands from the directory containing this README.
+Use Node 22.18+ or 24 in the directory containing this README.
 
 ```sh
 npm ci
-npm run dev
-npm run test:promo
+npm test
 npm run build
 npm start
 ```
 
-The public program and ticket preview work without any credentials. Use the Node server for checkout, webhooks and email. Copy `.env.example` to `.env` for local development only. Supply environment variables at runtime in production.
+Run `npm run dev` for development. The site shows the program, hotel placeholders and prices without credentials. Checkout, webhooks and email need the Node server. The automated tests exercise the Stripe, Supabase and Resend SDKs against simulated HTTP responses, including webhook signatures, concurrent requests, email retries and payment verification. They make no real charges or email deliveries.
 
-## Content and media
+## Test a registration
 
-- Edit the schedule, topics, attendee quotes and FAQs in `app/data/site.ts`. The introduction, VIP and travel sections live in `app/pages/index.vue`. Ticket previews live in `shared/types/ticket-pricing.ts`.
-- `/experience`, `/people`, `/support` and `/faq` redirect to their sections. `/stories` is the photo archive. `/tickets` compares admissions. The all-day calendar file uses December 12 as its exclusive end date.
-- The harvest visual is new. The conference photos and silent panel excerpt in `public/2027` are optimized copies of the existing archive. The attendee quotes are general past feedback. Only set the VIP review link for the confirmed 2026 recording.
-- Enter the full 2027 address in `NUXT_PUBLIC_CONFERENCE_VENUE`. The hotel, school project and review URLs are optional HTTPS links. The school and partnership enquiries go to the existing organizer inbox until a dedicated school link is supplied.
+Use a private test deployment with a separate test database and inboxes you control. Stripe test payments still create database records and send real Resend email.
 
-## Opening ticket sales
+1. Copy `.env.example` to `.env` locally or set the variables in the deployment environment. Set `NUXT_PUBLIC_SITE_URL` to the site origin, including the scheme. Vercel previews use the branch URL when available so the customer returns to the preview.
+2. Set `STRIPE_SECRET_KEY` to a sandbox secret key. In the same sandbox, send `checkout.session.completed` and `checkout.session.async_payment_succeeded` to `/api/stripe/webhook`. Set `STRIPE_WEBHOOK_SECRET` to the signing secret for that destination. Stripe needs access to this endpoint. A protected preview may require a webhook-specific protection exception or a Stripe CLI forward to a local server.
+3. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `EMAIL_FROM` and `ORGANIZER_EMAIL`. Use a verified sender. The existing `RESEND_FROM_EMAIL` is also accepted. Keep the existing Supabase `dominion_registrations` table, unique Stripe session ID, registration number and `claim_dominion_email` function. No schema change is required.
+4. Leave `RIW_2027_OPEN` and all three optional Price IDs blank for sandbox testing. Restart or redeploy. On `/tickets`, look for **Test Checkout**. Choose a ticket, select the quantity, enter your name and test inbox, then use [Stripe’s test card](https://docs.stripe.com/testing) in the sandbox.
+5. Verify the registration number, total, one attendee email and one organizer email marked **[TEST]**. Refresh the receipt and resend the signed webhook. The same registration number should appear with no duplicate messages. Check the Stripe delivery result as well as the page, since the return page can finish registration even if the webhook was blocked.
 
-1. Confirm the agenda, VIP hours, admission benefits, LIVFIT, meal arrangements, Gala access and refund terms with the organizer. Update the preview copy and the tentative timing notes accordingly.
-2. Set the 2027 venue, refund terms, public HTTPS origin and server credentials listed in `.env.example`. Set `EMAIL_FROM` to an approved Reign in Wealth sender. Keep the existing Supabase registrations table, email claim function and Stripe webhook at `/api/stripe/webhook`. No schema change is needed.
-3. For each admission being sold, set the three matching values for `REGULAR` (General Admission), `VIP` or `GALA`. Use the whole dollar price in USD, the new one-time Stripe Price ID and a plain-language summary of the confirmed inclusions (up to 500 characters). Leave Gala blank if it is bundled. The old Stripe prices, hotel and promotion settings are never used for new orders.
-4. Test first in staging with Stripe test mode. Set `RIW_2027_OPEN=true`, restart and verify the drawer, payment, order record and receipt. Verify past sessions still display their original year. Use the live credentials, live prices and flag only once the organizer approves sales. Leave the flag off to keep the preview online without accepting payments.
-5. The optional fixed discount is off by default. Only for an approved $100-per-order campaign, supply `RIW_2027_PROMO_CODE`, run `npm run stripe:promo:setup -- --check`, review the products and mode, then use `--apply` once and enable `RIW_2027_PROMO_ENABLED`. The setup requires every configured price to exceed the discount.
+## Prices and sales
+
+| Admission | USD per person | Optional Stripe Price ID | Live inclusion text |
+| --- | ---: | --- | --- |
+| General | $250 | RIW_2027_REGULAR_PRICE_ID | RIW_2027_REGULAR_INCLUDES |
+| VIP | $397 | RIW_2027_VIP_PRICE_ID | RIW_2027_VIP_INCLUDES |
+| Fundraising Gala | $197 | RIW_2027_GALA_PRICE_ID | RIW_2027_GALA_INCLUDES |
+
+The catalogue in `shared/types/ticket-pricing.ts` sets the amounts. By default Stripe receives the 2027 ticket name and price directly. A configured Price ID must belong to the same Stripe mode and match the active one-time USD price. Leave the ID blank to avoid reusing a 2026 product.
+
+Test keys work without confirmed venue or terms. Set `RIW_2027_OPEN=false` to pause all purchases. For approved live sales, use the live keys, set `RIW_2027_OPEN=true`, `NUXT_PUBLIC_CONFERENCE_VENUE` and `RIW_2027_REFUND_TERMS`. Supply confirmed inclusions for each ticket being sold, up to 500 characters. Leave a tier’s inclusions blank to keep its checkout closed. Live sales stay disabled on Vercel previews. Hotel details are optional in both modes.
+
+## Hotel and travel
+
+Fill these public values in the deployment settings and redeploy. Empty values leave visitor-friendly placeholders at `/#hotel` without a booking button.
+
+| Setting | Content |
+| --- | --- |
+| NUXT_PUBLIC_CONFERENCE_HOTEL_NAME | Hotel name |
+| NUXT_PUBLIC_CONFERENCE_HOTEL_ADDRESS | Full address |
+| NUXT_PUBLIC_CONFERENCE_HOTEL_RATE | Nightly rate and applicable fees |
+| NUXT_PUBLIC_CONFERENCE_HOTEL_BOOKING_INFO | Group code, deadline, phone or instructions |
+| NUXT_PUBLIC_CONFERENCE_HOTEL_URL | Confirmed HTTPS booking link |
+
+## Content
+
+Edit the schedule, session topics, attendee quotes and FAQs in `app/data/site.ts` and section copy in `app/pages/index.vue`. The optional school and VIP review links use `NUXT_PUBLIC_CONFERENCE_SCHOOL_URL` and `NUXT_PUBLIC_CONFERENCE_VIP_REVIEWS_URL`. Only use verified URLs.
+
+The previous experience, people, support and FAQ addresses redirect to the matching sections. The archive is at `/stories`. The calendar download uses December 12 as the exclusive end date. The conference photos and silent panel excerpt in `public/2027` come from the existing archive.

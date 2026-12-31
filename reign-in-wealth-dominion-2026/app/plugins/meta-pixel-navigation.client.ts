@@ -10,6 +10,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     lastPath = currentPath
 
+    if (window.location.pathname.startsWith('/tickets/success')) return
+
     const fbq = (
       window as Window & {
         fbq?: (...args: unknown[]) => void

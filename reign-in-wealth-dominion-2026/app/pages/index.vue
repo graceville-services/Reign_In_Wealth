@@ -2,7 +2,7 @@
 import { ArrowDown, ArrowUpRight, CalendarPlus, Mail, Sunrise } from 'lucide-vue-next'
 import { site, copy, vipTopics, sessions, faqs, inquire } from '~/data/site'
 
-const { conferenceVenue, conferenceHotelUrl, conferenceSchoolUrl } = useRuntimeConfig().public
+const { conferenceVenue, conferenceSchoolUrl } = useRuntimeConfig().public
 useSeo({ title: site.title, description: site.description })
 </script>
 
@@ -133,10 +133,10 @@ useSeo({ title: site.title, description: site.description })
         <h2>Plan <i>your visit</i></h2>
         <p>Whether you’re coming from Ghana, Canada, the Caribbean or right here in the United States, we’re delighted to welcome you.</p>
         <p v-if="conferenceVenue">{{ conferenceVenue }}</p>
-        <p v-else>We’ll share the 2027 venue, nearby hotels and arrival details here. Please wait for the confirmed address before booking your trip.</p>
-        <a v-if="conferenceHotelUrl" class="text-link" :href="conferenceHotelUrl">Hotel information <ArrowUpRight /></a>
+        <p v-else>We’ll share the venue and arrival details here. Please wait for the confirmed address before booking your trip.</p>
         <p>Plan for a Friday morning arrival if you’re joining VIP. Prophetic Night begins at 7 PM.</p>
         <a class="text-link" href="/overtaking-2027.ics" download><CalendarPlus /> Save December 10–11, 2027</a>
+        <HotelDetails />
       </section>
       <section id="faq">
         <h3>Frequently asked questions</h3>
