@@ -1,18 +1,20 @@
 import { registrationEdition } from './registration-edition.ts'
 
-import Stripe from 'stripe'
+import type Stripe from 'stripe'
+import { stripeClient } from './stripe-client.ts'
+import { emailFrom } from './admission.ts'
+import { admissions, eventCode, pricingVersion } from '../../shared/types/ticket-pricing.ts'
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
-import { paidPromotionCode } from './ticket-checkout.ts'
 
 function getConfig() {
   const config = {
     stripeKey: process.env.STRIPE_SECRET_KEY,
     supabaseUrl: process.env.SUPABASE_URL,
     supabaseSecret: process.env.SUPABASE_SECRET_KEY,
-    resendKey: process.env.RESEND_API_KEY,
-    emailFrom: process.env.EMAIL_FROM,
-    organizerEmail: process.env.ORGANIZER_EMAIL,
+    resendKey: process.env.RESEND_API_KEY?.trim(),
+    emailFrom: emailFrom(),
+    organizerEmail: process.env.ORGANIZER_EMAIL?.trim(),
   }
 
   const missing = Object.entries(config)
@@ -39,7 +41,7 @@ function createClients() {
   const config = getConfig()
 
   return {
-    stripe: new Stripe(config.stripeKey),
+    stripe: stripeClient(config.stripeKey),
 
     supabase: createClient(
       config.supabaseUrl,
@@ -224,7 +226,19 @@ async function deliverEmail(
 ) {
   const claimed = await claimEmail(registrationId, kind)
 
-  if (!claimed) return
+  // Another request (usually the Stripe webhook) may be delivering this message.
+  // Until the persistent sent marker appears, keep it eligible for a retry.
+  if (!claimed) {
+    const column = kind === 'attendee' ? 'attendee_email_sent_at' : 'organizer_email_sent_at'
+    const { supabase } = getClients()
+    for (const delay of [150, 450, 900]) {
+      await new Promise(resolve => setTimeout(resolve, delay))
+      const { data } = await supabase.from('dominion_registrations')
+        .select('attendee_email_sent_at, organizer_email_sent_at').eq('id', registrationId).single()
+      if (data?.[column]) return true
+    }
+    return false
+  }
 
   try {
     const { resend, emailFrom } = getClients()
@@ -246,10 +260,17 @@ async function deliverEmail(
     }
 
     await markEmailSent(registrationId, kind)
+    return true
   } catch (error) {
     await releaseEmailClaim(registrationId, kind)
     throw error
   }
+}
+
+export function isConferenceOrder(metadata: Stripe.Metadata | null) {
+  if (!metadata?.ticketName || !metadata.ticketId) return false
+  if (metadata.eventCode) return metadata.eventCode === eventCode
+  return ['regular', 'vip', 'gala', 'gala-only', 'gala_only'].includes(metadata.ticketId)
 }
 
 export async function processPaidSession(sessionId: string) {
@@ -257,6 +278,10 @@ export async function processPaidSession(sessionId: string) {
 
   // Always retrieve the checkout session directly from Stripe.
   const session = await stripe.checkout.sessions.retrieve(sessionId)
+
+  if (session.id !== sessionId || !isConferenceOrder(session.metadata)) {
+    throw new Error('No matching conference order.')
+  }
 
   if (session.payment_status !== 'paid') {
     return {
@@ -297,6 +322,21 @@ export async function processPaidSession(sessionId: string) {
     )
   }
 
+  // Validate only the new fixed-price edition against its immutable price list.
+  // Historical sessions keep the amount originally collected by Stripe.
+  if (session.metadata?.pricingVersion === pricingVersion) {
+    const ticket = admissions.find(item => item.id === ticketId)
+    const unit = Number(session.metadata.unitAmount)
+    if (!ticket || session.metadata.eventCode !== eventCode ||
+        unit !== ticket.price * 100 || session.currency !== 'usd' ||
+        session.mode !== 'payment' || session.amount_total !== unit * quantity ||
+        session.amount_subtotal !== session.amount_total) {
+      throw new Error('Paid session does not match its ticket total.')
+    }
+  }
+
+  const testMode = !session.livemode
+  const subjectPrefix = testMode ? '[TEST] ' : ''
   // Save the paid registration before attempting email delivery.
   const { error: insertError } = await supabase
     .from('dominion_registrations')
@@ -308,7 +348,7 @@ export async function processPaidSession(sessionId: string) {
             ? session.payment_intent
             : null,
         ticket_id: ticketId,
-        ticket_name: ticketName,
+        ticket_name: subjectPrefix + ticketName,
         quantity,
         attendee_name: attendeeName,
         attendee_email: attendeeEmail,
@@ -331,7 +371,7 @@ export async function processPaidSession(sessionId: string) {
     .eq('stripe_session_id', session.id)
     .single()
 
-  if (readError || !registration) {
+  if (readError || !registration?.registration_number) {
     throw readError || new Error(
       'Registration could not be loaded.',
     )
@@ -345,33 +385,24 @@ export async function processPaidSession(sessionId: string) {
   const safeTicket = escapeHtml(registration.ticket_name)
 
   const registrationNumber = escapeHtml(
-    registration.registration_number,
+    String(registration.registration_number),
   )
 
-  // Read paid amounts from the verified Stripe session, never today's catalogue.
-  // This preserves historic registrations after a price or promotion changes.
   const amountTotal = session.amount_total
-  const subtotal = session.amount_subtotal
-  const discountAmount = session.total_details?.amount_discount || 0
-  const promoCode = await paidPromotionCode(session, stripe)
   const currency = session.currency || 'usd'
   const formatPaidAmount = (value: number) => new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: currency.toUpperCase(),
   }).format(value / 100)
   const amount = typeof amountTotal === 'number' ? formatPaidAmount(amountTotal) : 'Unavailable'
-  const discountHtml = discountAmount > 0
-    ? `<p><strong>Discount${promoCode ? ` (${escapeHtml(promoCode)})` : ''}:</strong> ${escapeHtml(formatPaidAmount(discountAmount))}</p>`
-    : ''
-
   const attendeeHtml = emailLayout(edition, `
     <p>Hello ${name},</p>
 
     <h2 style="font-family:Georgia,serif;font-weight:normal;">
-      Your registration is confirmed.
+      ${testMode ? 'Test checkout complete' : 'Your registration is confirmed.'}
     </h2>
 
-    <p>We've verified your payment. Thank you for registering for REIGN IN WEALTH CONFERENCE — ${edition.title}.</p>
+    <p>${testMode ? 'This is a test. No money was charged and no seats are reserved.' : 'Thank you for registering for ' + edition.title + '. We’ve verified your payment.'}</p>
 
     <div style="border:1px solid #c9a85c;padding:20px;margin:24px 0;">
       <div style="font-size:11px;letter-spacing:2px;color:#c9a85c;">REGISTRATION NUMBER</div>
@@ -379,7 +410,6 @@ export async function processPaidSession(sessionId: string) {
       <div style="color:#c9a85c;font-size:11px;letter-spacing:2px;">TICKET</div>
       <div style="font-size:22px;margin:8px 0;">${safeTicket}</div>
       <p>Quantity: ${registration.quantity}</p>
-      ${discountHtml}
       <p><strong>Amount paid:</strong> ${escapeHtml(amount)}</p>
       <p>Dates: ${edition.dates}</p>
       ${edition.venue ? `<p>Location: ${escapeHtml(edition.venue)}</p>` : ''}
@@ -388,66 +418,67 @@ export async function processPaidSession(sessionId: string) {
     <h3 style="color:#c9a85c;">Your admission privileges</h3>
     <p>${escapeHtml(inclusions)}</p>
 
-    <p>Keep this email and your registration number for check-in. This email is your registration confirmation; it is not a QR ticket.</p>
-    <p>We look forward to welcoming you.</p>
+    ${testMode ? '' : '<p>Keep this email and your registration number for check-in. We look forward to welcoming you.</p>'}
     <p>REIGN IN WEALTH<br>${edition.title}</p>
   `)
 
   const organizerHtml = emailLayout(edition, `
     <h2 style="font-family:Georgia,serif;font-weight:normal;">
-      New ticket purchase
+      ${testMode ? 'Test order · No seats reserved' : 'New ticket purchase'}
     </h2>
 
-    <p>A Stripe payment has been verified and a registration has been saved.</p>
+    <p>${testMode ? 'This is a Stripe test order.' : 'A Stripe payment has been verified and a registration has been saved.'}</p>
     <p><strong>Registration:</strong> ${registrationNumber}</p>
     <p><strong>Attendee:</strong> ${name}</p>
     <p><strong>Email:</strong> ${escapeHtml(registration.attendee_email)}</p>
     <p><strong>Ticket:</strong> ${safeTicket} (${escapeHtml(registration.ticket_id)})</p>
     <p><strong>Quantity:</strong> ${registration.quantity}</p>
-    ${discountHtml}
     <p><strong>Amount paid:</strong> ${escapeHtml(amount)}</p>
     <p><strong>Stripe session:</strong> ${escapeHtml(session.id)}</p>
   `)
 
-  const emailErrors: string[] = []
-
-  try {
-    await deliverEmail(registration.id, 'attendee', {
+  const messages = {
+    attendee: {
       to: registration.attendee_email,
-      subject: `Your ${edition.title} registration — ${registration.registration_number}`,
+      subject: `${subjectPrefix}Your ${edition.title} registration — ${registration.registration_number}`,
       html: attendeeHtml,
       idempotencyKey: `dominion-attendee-${registration.id}`,
-    })
-  } catch (error) {
-    console.error('Attendee email failed:', error)
-    emailErrors.push('attendee')
-  }
-
-  try {
-    await deliverEmail(registration.id, 'organizer', {
+    },
+    organizer: {
       to: organizerEmail,
-      subject: `New ${edition.title} ticket purchase — ${registration.registration_number}`,
+      subject: `${subjectPrefix}${edition.title} — New order ${registration.registration_number}`,
       html: organizerHtml,
       idempotencyKey: `dominion-organizer-${registration.id}`,
-    })
-  } catch (error) {
-    console.error('Organizer email failed:', error)
-    emailErrors.push('organizer')
+    },
   }
+
+  // Never retry the successful recipient because the other one failed.
+  const kinds = ['attendee', 'organizer'] as const
+  const deliveries = await Promise.all(kinds.map(async kind => {
+    if (registration[`${kind}_email_sent_at`]) return true
+    try {
+      return await deliverEmail(registration.id, kind, messages[kind])
+    } catch (error) {
+      console.error('Registration email pending', {
+        kind, registrationId: registration.id, reason: error instanceof Error ? error.name : 'unknown',
+      })
+      return false
+    }
+  }))
+  const emailErrors = kinds.filter((_, i) => !deliveries[i])
 
   return {
     paid: true,
+    eventCode: session.metadata?.eventCode,
     edition,
     status: session.status,
     registrationNumber: registration.registration_number,
-    ticketName: registration.ticket_name,
+    ticketName: testMode ? ticketName : registration.ticket_name,
     quantity: registration.quantity,
     attendeeName: registration.attendee_name,
     attendeeEmail: registration.attendee_email,
     amountTotal,
-    subtotal,
-    discountAmount,
-    promoCode,
+    testMode,
     currency,
     emailErrors,
   }

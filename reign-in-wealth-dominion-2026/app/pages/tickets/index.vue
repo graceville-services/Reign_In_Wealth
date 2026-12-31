@@ -13,6 +13,9 @@ const { data, error, refresh } = await useFetch('/api/admission', { default: () 
 const options = computed(() => admissions.map(option => ({
   ...option, ticket: data.value?.find(ticket => ticket.id === option.id),
 })))
+const route = useRoute()
+const cancelled = computed(() => route.query.cancelled === '1')
+const resume = computed(() => data.value?.find(ticket => ticket.id === route.query.ticket))
 const selected = ref<Ticket | null>(null)
 </script>
 
@@ -27,26 +30,31 @@ const selected = ref<Ticket | null>(null)
           <button class="text-link" @click="refresh()">Try again</button>
         </p>
         <p v-else-if="!data?.length">
-          Registration hasn’t opened yet. Preview the weekend below. We’ll post prices, confirmed inclusions and refund terms here before tickets go on sale.
+          Registration hasn’t opened yet. Prices are in US dollars per person.
         </p>
+        <p v-else-if="data[0]?.testMode" role="status">Test checkout is open. Use a Stripe test card. No real payment or admission will be issued.</p>
         <p v-else>Review the details for each admission before you book. Prices are in US dollars.</p>
         <a class="text-link" href="/overtaking-2027.ics" download><CalendarPlus /> Save the dates</a>
       </div>
 
+      <div v-if="cancelled" class="cancelled" role="status">
+        You left Stripe before completing checkout.
+        <button v-if="resume" class="text-link" @click="selected = resume">Return to {{ resume.name }} <MoveRight /></button>
+      </div>
       <div class="admissions">
         <article v-for="item in options" :id="item.id" :key="item.id" :class="{ inverse: item.id === 'vip' }">
           <p class="eyebrow">{{ item.eyebrow }}</p>
           <h2>{{ item.name }}</h2>
+          <p class="price">${{ item.price }} <span>USD / person</span></p>
           <p>{{ item.description }}</p>
-          <div v-if="item.ticket" class="inclusions">
-            <h3>${{ item.ticket.price }} USD</h3>
+          <div v-if="item.ticket && !item.ticket.testMode" class="inclusions">
             <p>{{ item.ticket.inclusions }}</p>
           </div>
           <ul v-else class="inclusions">
             <li v-for="line in item.preview" :key="line">{{ line }}</li>
           </ul>
           <button v-if="item.ticket" class="btn" :class="{ 'btn-gold': item.id === 'vip' }" @click="selected = item.ticket">
-            Get Your Ticket <ArrowUpRight />
+            {{ item.ticket.testMode ? 'Test Checkout' : 'Get Your Ticket' }} <ArrowUpRight />
           </button>
           <NuxtLink v-else class="text-link" :to="'/#' + (item.id === 'regular' ? 'weekend' : item.id)">
             {{ item.id === 'regular' ? 'See the weekend' : item.id === 'vip' ? 'Explore VIP' : 'About the Gala' }} <MoveRight />
@@ -55,7 +63,7 @@ const selected = ref<Ticket | null>(null)
       </div>
 
       <div class="ticket-note">
-        <p v-if="data?.length">{{ data[0]?.terms }}</p>
+        <p v-if="data?.length">{{ data[0]?.terms || 'Test orders do not reserve seats.' }}</p>
         <p v-else>We’re confirming how Prophetic Night, LIVFIT, meals and Gala access will be ticketed.</p>
         <a :href="inquire('Ticket information')" class="text-link"><Mail /> Ask about tickets</a>
       </div>
@@ -71,9 +79,12 @@ const selected = ref<Ticket | null>(null)
 article { border: 1px solid var(--rule); display: flex; flex-direction: column; align-items: start; padding: clamp(24px, 2.5vw, 50px); scroll-margin-top: calc(var(--header) + 18px); }
 article:target { outline: 2px solid #bb904e; outline-offset: 3px; }
 h2 { font-size: clamp(39px, 3.4vw, 60px); }
-h2 + p, .inclusions p, li { font-size: 15px; color: var(--sub); margin-top: 18px; }
+.cancelled { margin-top: 20px; padding: 16px 22px; background: #f1eddf; }
+.cancelled button { margin-left: 10px; }
+.price { display: flex; gap: 12px; align-items: baseline; font: 400 48px/1 var(--font-serif); margin-top: 19px; color: var(--accent); }
+.price span { font: 500 14px/1.4 var(--font-sans); color: var(--sub); }
+.price + p, .inclusions p, li { font-size: 15px; color: var(--sub); margin-top: 18px; }
 .inclusions { margin: 24px 0 36px; padding-top: 10px; width: 100%; border-top: 1px solid var(--rule); }
-.inclusions h3 { margin-top: 12px; }
 li { display: flex; gap: 12px; line-height: 1.5; margin-top: 14px; }
 li::before { content: '✦'; color: var(--accent); font-size: 13px; }
 article .btn, article .text-link { margin-top: auto; }

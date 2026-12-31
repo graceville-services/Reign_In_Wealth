@@ -1,7 +1,8 @@
 
-import { processPaidSession } from '../../utils/dominion-registration'
+import { processPaidSession } from '../../utils/dominion-registration.ts'
 
 export default defineEventHandler(async (event) => {
+  setResponseHeader(event, 'Cache-Control', 'private, no-store')
   const query = getQuery(event)
   const sessionId = String(query.session_id || '')
 
@@ -15,7 +16,7 @@ export default defineEventHandler(async (event) => {
   try {
     return await processPaidSession(sessionId)
   } catch (error) {
-    console.error('Checkout status processing failed:', error)
+    console.error('Checkout status processing failed', error instanceof Error ? error.name : 'unknown')
 
     throw createError({
       statusCode: 502,

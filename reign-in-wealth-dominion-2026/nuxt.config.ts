@@ -32,6 +32,7 @@ export default defineNuxtConfig({
       script: [
         {
           innerHTML: `
+            if (!location.pathname.startsWith('/tickets/success')) {
             !function(f,b,e,v,n,t,s)
             {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
             n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -45,16 +46,10 @@ export default defineNuxtConfig({
 
             fbq('init', '173620526693295');
             fbq('track', 'PageView');
+            }
           `,
         },
       ],
-      noscript: [
-        {
-          innerHTML:
-            '<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=173620526693295&ev=PageView&noscript=1" />',
-        },
-      ],
-
       link: [
         { rel: 'icon', href: '/harvest.svg', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/images/logo.png' },
@@ -70,6 +65,10 @@ export default defineNuxtConfig({
     public: {
       siteUrl: 'https://reigninwealthconference.com',
       conferenceVenue: '',
+      conferenceHotelName: '',
+      conferenceHotelAddress: '',
+      conferenceHotelRate: '',
+      conferenceHotelBookingInfo: '',
       conferenceHotelUrl: '',
       conferenceSchoolUrl: '',
       conferenceVipReviewsUrl: '',

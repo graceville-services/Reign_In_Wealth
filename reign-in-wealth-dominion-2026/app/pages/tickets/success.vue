@@ -1,337 +1,149 @@
 <script setup lang="ts">
-import {
-  Check,
-  Mail,
-  ArrowUpRight,
-} from 'lucide-vue-next'
+import { ArrowUpRight, Check, Mail } from 'lucide-vue-next'
+import { inquire } from '~/data/site'
+import { eventCode } from '#shared/types/ticket-pricing'
 
-const route = useRoute()
-
-const sessionId = computed(() =>
-  String(route.query.session_id || ''),
-)
-
-const registrationNumber = ref('')
-const emailPending = ref(false)
-
-const loading = ref(true)
-const paid = ref(false)
-const ticketName = ref('')
-const edition = ref<{ title: string; dates: string; venue: string }>()
-const quantity = ref(1)
-const attendeeName = ref('')
-const attendeeEmail = ref('')
-const error = ref('')
-const amountTotal = ref<number | null>(null)
-const paymentSubtotal = ref<number | null>(null)
-const discountAmount = ref(0)
-const promoCode = ref('')
-const currency = ref('USD')
-const formatPayment = (cents: number) => new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: currency.value,
-}).format(cents / 100)
-
-const {
-  clearCheckoutSession,
-} = useTicketCheckout()
+type Receipt = {
+  paid: boolean
+  edition?: { title: string; dates: string; venue: string }
+  ticketName?: string
+  quantity?: number
+  attendeeName?: string
+  attendeeEmail?: string
+  registrationNumber?: string
+  emailErrors?: string[]
+  amountTotal?: number | null
+  testMode?: boolean
+  currency?: string
+  eventCode?: string
+}
 
 useSeo({
   title: 'Registration status — Reign in Wealth Conference',
-  description:
-    'Check your Reign in Wealth registration and payment status.',
+  description: 'Check your Reign in Wealth registration and payment status.',
   path: '/tickets/success',
 })
+useSeoMeta({ robots: 'noindex, nofollow', referrer: 'no-referrer' })
 
-useHead({
-  meta: [
-    {
-      name: 'robots',
-      content: 'noindex, nofollow',
-    },
-  ],
+const route = useRoute()
+const sessionId = String(route.query.session_id || '')
+const receipt = ref<Receipt>()
+const loading = ref(true)
+const error = ref('')
+const pending = computed(() => receipt.value?.emailErrors?.includes('attendee'))
+const amount = computed(() => {
+  const result = receipt.value
+  if (typeof result?.amountTotal !== 'number') return ''
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: result.currency || 'USD',
+  }).format(result.amountTotal / 100)
 })
 
-
-onMounted(async () => {
-  if (!sessionId.value) {
+let stopped = false
+async function verify() {
+  if (!sessionId.startsWith('cs_')) {
+    error.value = 'This page needs the confirmation link from Stripe.'
     loading.value = false
-    error.value = 'No checkout session was found.'
     return
   }
-
+  loading.value = true
+  error.value = ''
   const deadline = Date.now() + 30_000
-  let delay = 1500
-
+  let delay = 1200
   try {
-    while (Date.now() < deadline) {
+    while (!stopped && Date.now() < deadline) {
       try {
-        const result = await $fetch<{
-          paid: boolean
-          edition?: { title: string; dates: string; venue: string }
-          status?: string | null
-          ticketName?: string | null
-          quantity?: number
-          attendeeName?: string | null
-          attendeeEmail?: string | null
-          registrationNumber?: string | null
-          emailErrors?: string[]
-          amountTotal?: number | null
-          subtotal?: number | null
-          discountAmount?: number
-          promoCode?: string | null
-          currency?: string | null
-        }>('/api/checkout/status', {
-          query: { session_id: sessionId.value },
-          retry: 0,
-          timeout: 10000,
+        const result = await $fetch<Receipt>('/api/checkout/status', {
+          query: { session_id: sessionId }, retry: 0, timeout: 10000,
         })
-
         if (result.paid) {
-          paid.value = true
-          edition.value = result.edition
-          // Only display payment amounts verified by the server with Stripe.
-          amountTotal.value = typeof result.amountTotal === 'number' ? result.amountTotal : null
-          paymentSubtotal.value = typeof result.subtotal === 'number' ? result.subtotal : null
-          discountAmount.value = result.discountAmount || 0
-          promoCode.value = result.promoCode || ''
-          currency.value = result.currency?.toUpperCase() || 'USD'
-          ticketName.value = result.ticketName || ''
-          quantity.value = result.quantity || 1
-          attendeeName.value = result.attendeeName || ''
-          attendeeEmail.value = result.attendeeEmail || ''
-          registrationNumber.value =
-            result.registrationNumber || ''
-          emailPending.value =
-            (result.emailErrors?.length || 0) > 0
-
-          clearCheckoutSession()
+          receipt.value = result
           return
         }
       } catch (err: any) {
-        // Temporary network/Stripe errors should not immediately
-        // make the attendee believe their payment failed.
-        console.warn('Payment verification will retry:', err)
+        if (err?.statusCode === 400) break
       }
-
-      await new Promise(resolve =>
-        setTimeout(resolve, delay),
-      )
-
+      await new Promise(resolve => setTimeout(resolve, delay))
       delay = Math.min(delay * 1.5, 5000)
     }
-
-    error.value =
-      'Your payment is still being confirmed. Please do not pay again. Refresh this page in a moment or contact the organizer if the issue persists.'
+    error.value = 'We’re still checking your payment. Please don’t pay again. Check your inbox or contact the conference team.'
   } finally {
     loading.value = false
   }
-})
-
+}
+onMounted(verify)
+onBeforeUnmount(() => { stopped = true })
 </script>
 
 <template>
-  <div class="min-h-screen bg-black pt-[76px] text-cream">
+  <section class="receipt inverse subpage">
+    <div class="shell" aria-live="polite">
+      <template v-if="receipt">
+        <Check class="tick" aria-hidden="true" />
+        <p class="eyebrow">{{ receipt.edition?.title }}</p>
+        <h1>{{ receipt.testMode ? 'Test complete.' : 'You’re in.' }}</h1>
+        <p v-if="receipt.testMode">No real charge was made. This test order does not reserve seats.</p>
+        <p v-else>Thank you, {{ receipt.attendeeName }}. Your registration is confirmed.</p>
 
-    <section class="section-pad flex min-h-[calc(100vh-76px)] items-center">
-      <div class="mx-auto w-full max-w-3xl">
+        <dl>
+          <div><dt>Registration number</dt><dd>{{ receipt.registrationNumber }}</dd></div>
+          <div><dt>Admission</dt><dd>{{ receipt.quantity }} × {{ receipt.ticketName }}</dd></div>
+          <div v-if="amount"><dt>{{ receipt.testMode ? 'Test total' : 'Amount paid' }}</dt><dd>{{ amount }}</dd></div>
+          <div><dt>Dates</dt><dd>{{ receipt.edition?.dates }}</dd></div>
+          <div v-if="receipt.edition?.venue"><dt>Location</dt><dd>{{ receipt.edition.venue }}</dd></div>
+        </dl>
 
-        <!-- Loading -->
-        <div
-          v-if="loading"
-          class="text-center"
-        >
-          <div class="eyebrow !text-gold">
-            CONFIRMING YOUR REGISTRATION
+        <div class="email">
+          <Mail aria-hidden="true" />
+          <div v-if="pending">
+            <p>We saved your registration. Your email is still pending. Keep the registration number above and don’t pay again.</p>
+            <button class="text-link" :disabled="loading" @click="verify">{{ loading ? 'Checking…' : 'Check email status' }}</button>
+            <a class="text-link" :href="inquire('Registration ' + receipt.registrationNumber)">Contact the team</a>
           </div>
-
-          <h1 class="display mt-5 text-5xl md:text-7xl">
-            One moment.
-          </h1>
-
-          <p class="mx-auto mt-6 max-w-xl text-sm leading-8 text-cream/65 md:text-base">
-            We’re checking your payment with Stripe.
-          </p>
+          <p v-else>Check <strong>{{ receipt.attendeeEmail }}</strong> for your confirmation. If you don’t see it, check your spam folder.</p>
         </div>
-
-        <!-- Success -->
-        <div
-          v-else-if="paid"
-          class="text-center"
-        >
-          <div
-            class="mx-auto grid h-16 w-16 place-items-center rounded-full border border-gold/50 bg-gold/10 text-gold"
-          >
-            <Check :size="28" />
-          </div>
-
-          <div class="eyebrow mt-8 !text-gold">
-            REGISTRATION CONFIRMED
-          </div>
-
-          <h1 class="display mt-5 text-6xl leading-[.92] md:text-8xl">
-            You're in.
-          </h1>
-
-          <p class="mx-auto mt-7 max-w-2xl text-sm leading-8 text-cream/75 md:text-base">
-            Thank you<span v-if="attendeeName">
-              {{ attendeeName ? `, ${attendeeName.split(' ')[0]}` : '' }}
-            </span>.
-            Your payment has been confirmed.
-          </p>
-
-          <!-- Ticket summary -->
-          <div
-            class="mx-auto mt-10 max-w-xl border border-white/10 bg-white/[.03] p-6 text-left md:p-8"
-          >
-            <div class="font-mono text-[9px] font-bold uppercase tracking-[.18em] text-gold">
-              {{ edition?.title }} · YOUR TICKET
-            </div>
-
-            <div class="mt-3 font-serif text-3xl">
-              {{ ticketName }}
-            </div>
-
-            <div
-              v-if="registrationNumber"
-              class="mt-4 border-t border-white/10 pt-4"
-            >
-              <div class="text-[9px] font-bold uppercase tracking-[.16em] text-gold">
-                Registration number
-              </div>
-
-              <div class="mt-2 font-mono text-lg text-cream">
-                {{ registrationNumber }}
-              </div>
-            </div>
-
-            <dl v-if="amountTotal !== null" class="mt-5 space-y-3 border-t border-white/10 pt-5 text-sm">
-              <div v-if="paymentSubtotal !== null && discountAmount > 0" class="flex justify-between gap-4 text-cream/60">
-                <dt>Subtotal</dt><dd>{{ formatPayment(paymentSubtotal) }}</dd>
-              </div>
-              <div v-if="discountAmount > 0" class="flex justify-between gap-4 text-gold">
-                <dt>Promo savings<span v-if="promoCode"> ({{ promoCode }})</span></dt>
-                <dd>−{{ formatPayment(discountAmount) }}</dd>
-              </div>
-              <div class="flex justify-between gap-4 font-semibold text-cream">
-                <dt>Amount paid</dt><dd>{{ formatPayment(amountTotal) }}</dd>
-              </div>
-            </dl>
-
-            <div class="mt-5 grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
-              <div>
-                <div class="text-[9px] font-bold uppercase tracking-[.16em] text-cream/70">
-                  Quantity
-                </div>
-
-                <div class="mt-1 text-sm text-cream/80">
-                  {{ quantity }}
-                </div>
-              </div>
-
-              <div>
-                <div class="text-[9px] font-bold uppercase tracking-[.16em] text-cream/70">
-                  Dates
-                </div>
-
-                <div class="mt-1 text-sm text-cream/80">
-                  {{ edition?.dates }}
-                </div>
-              </div>
-
-              <div v-if="edition?.venue" class="sm:col-span-2">
-                <div class="text-[9px] font-bold uppercase tracking-[.16em] text-cream/70">
-                  Location
-                </div>
-
-                <div class="mt-1 text-sm text-cream/80">
-                  {{ edition?.venue }}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Email notice -->
-          <div
-            class="mx-auto mt-5 flex max-w-xl gap-4 border border-gold/25 bg-gold/5 p-5 text-left"
-          >
-            <Mail
-              :size="19"
-              class="mt-0.5 shrink-0 text-gold"
-            />
-
-            <div>
-              <div class="text-xs font-bold uppercase tracking-[.12em] text-cream">
-                Check your email
-              </div>
-
-              <p class="mt-2 text-sm leading-6 text-cream/60">
-                <template v-if="emailPending">
-                  Your payment is confirmed. We're finishing the email delivery.
-                  Please check your inbox shortly.
-                </template>
-                <template v-else>
-                  Your registration details are being sent to
-                  <strong class="text-cream/85">{{ attendeeEmail }}</strong>.
-                  Keep your registration number for check-in.
-                </template>
-              </p>
-            </div>
-          </div>
-
-          <div class="mt-10 flex flex-wrap justify-center gap-3">
-            <NuxtLink
-              to="/#experience"
-              class="inline-flex items-center gap-2 bg-gold px-5 py-3 text-xs font-extrabold uppercase tracking-[.16em] text-black transition hover:bg-gold-light"
-            >
-              Explore the experience
-              <ArrowUpRight :size="15" />
-            </NuxtLink>
-
-            <NuxtLink
-              to="/"
-              class="inline-flex items-center gap-2 border border-white/15 px-5 py-3 text-xs font-extrabold uppercase tracking-[.16em] text-cream transition hover:border-gold hover:text-gold"
-            >
-              Back home
-            </NuxtLink>
-          </div>
+        <div class="actions">
+          <NuxtLink v-if="receipt.eventCode === eventCode" class="btn btn-gold" to="/#hotel">Hotel &amp; booking <ArrowUpRight /></NuxtLink>
+          <NuxtLink class="text-link" to="/">Back home</NuxtLink>
         </div>
-
-        <!-- Error -->
-        <div
-          v-else
-          class="text-center"
-        >
-          <div class="eyebrow !text-gold">
-            CHECKOUT
-          </div>
-
-          <h1 class="display mt-5 text-5xl md:text-7xl">
-            We need another moment.
-          </h1>
-
-          <p class="mx-auto mt-6 max-w-xl text-sm leading-8 text-cream/65">
-            We couldn't verify this checkout session yet.
-            If you completed payment, please check your email
-            for your confirmation.
-          </p>
-
-          <p
-            v-if="error"
-            class="mx-auto mt-4 max-w-xl text-xs text-cream/70"
-          >
-            {{ error }}
-          </p>
-
-          <NuxtLink
-            to="/tickets"
-            class="mt-8 inline-flex items-center gap-2 bg-gold px-5 py-3 text-xs font-extrabold uppercase tracking-[.16em] text-black"
-          >
-            Return to tickets
-          </NuxtLink>
+      </template>
+      <template v-else-if="loading">
+        <p class="eyebrow">Registration</p>
+        <h1>One moment.</h1>
+        <p>We’re confirming your payment with Stripe.</p>
+      </template>
+      <template v-else>
+        <p class="eyebrow">Registration</p>
+        <h1>Check your order</h1>
+        <p>{{ error }}</p>
+        <div class="actions">
+          <button v-if="sessionId.startsWith('cs_')" class="btn btn-gold" @click="verify">Check again</button>
+          <NuxtLink v-else class="btn btn-gold" to="/tickets">Return to tickets</NuxtLink>
+          <a class="text-link" :href="inquire('Help with a registration')">Contact the team <Mail /></a>
         </div>
-
-      </div>
-    </section>
-  </div>
+      </template>
+    </div>
+  </section>
 </template>
+
+<style scoped>
+.receipt { min-height: 92svh; display: grid; align-items: center; text-align: center; }
+.receipt .shell { max-width: 620px; padding-block: clamp(45px,5vw,75px); overflow-wrap: anywhere; }
+.eyebrow, .actions { justify-content: center; }
+.eyebrow::before { display: none; }
+.tick { margin: 0 auto 20px; width: 49px; height: 49px; padding: 12px; color: var(--gold); border: 1px solid var(--gold); border-radius: 50%; }
+h1 { margin: 14px 0 18px; font-size: clamp(55px,6vw,88px); }
+dl { border-top: 1px solid var(--rule); margin: 32px 0 24px; }
+dl > div { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+dt { color: var(--sub); font-size: 14px; text-align: left; }
+dd { text-align: right; font-weight: 550; }
+dl > div:first-child dd { color: var(--gold); letter-spacing: .04em; }
+.email { padding: 18px; display: flex; gap: 16px; text-align: left; background: #ffffff0d; color: var(--sub); font-size: 15px; }
+.email svg { margin-top: 2px; color: var(--gold); }
+.email .text-link { margin: 8px 12px 0 0; }
+@media (max-width: 500px) {
+  .receipt .shell { max-width: 88vw; }
+  dl > div { flex-wrap: wrap; gap: 4px 12px; }
+  .email { padding: 15px; gap: 10px; }
+}
+</style>

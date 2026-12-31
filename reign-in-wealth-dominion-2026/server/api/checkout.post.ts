@@ -1,9 +1,10 @@
-import Stripe from 'stripe'
-import { catalogue, registrationReady } from '../utils/admission.ts'
+import { stripeClient } from '../utils/stripe-client.ts'
+import { catalogue, registrationReady, checkoutOrigin } from '../utils/admission.ts'
 import { createTicketCheckout, stripeDiagnostic, StripeProviderProblem } from '../utils/ticket-checkout.ts'
 import { CheckoutProblem } from '../utils/ticket-pricing.ts'
 
 export default defineEventHandler(async (event) => {
+  setResponseHeader(event, 'Cache-Control', 'no-store')
   if (!registrationReady() || !catalogue().length) {
     throw createError({ statusCode: 503, statusMessage: 'Registration is not open yet. Please check the tickets page for updates.' })
   }
@@ -14,7 +15,7 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    return await createTicketCheckout(body, new Stripe(key), process.env.NUXT_PUBLIC_SITE_URL || '')
+    return await createTicketCheckout(body, stripeClient(key), checkoutOrigin())
   } catch (error) {
     if (error instanceof CheckoutProblem) {
       if (error.statusCode >= 500) console.error('The Overtaking checkout configuration error:', error.code)
